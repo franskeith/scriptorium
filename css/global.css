@@ -1,0 +1,84 @@
+/* ============================================
+   LMS Workspace — Shared Global Styles
+   ============================================ */
+
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* ---- Scrollbar Utilities ---- */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd0dc; border-radius: 99px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6b4d96; }
+
+/* ---- Typing Dot Animation ---- */
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+/* ---- Safe Area (iOS notch) ---- */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ---- Smooth Page Transitions ---- */
+body {
+    opacity: 0;
+    animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* ---- Toast Notification ---- */
+.toast {
+    position: fixed;
+    bottom: 5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+    pointer-events: none;
+}
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---- Highlight Glow (untuk "Kamu" di leaderboard) ---- */
+.highlight-self {
+    box-shadow: 0 0 0 2px rgba(107, 77, 150, 0.15);
+    background: linear-gradient(135deg, rgba(240, 234, 255, 0.5), rgba(240, 234, 255, 0.8));
+}
+
+/* ---- Card Hover Lift ---- */
+.card-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -4px rgba(107, 77, 150, 0.12);
+}
+
+/* ---- Modal Backdrop ---- */
+.modal-backdrop {
+    background: rgba(30, 22, 43, 0.4);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* ---- Stat Bar ---- */
+.stat-bar {
+    height: 6px;
+    border-radius: 99px;
+    background: #e2e4e9;
+    overflow: hidden;
+}
+.stat-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.6s ease;
+}

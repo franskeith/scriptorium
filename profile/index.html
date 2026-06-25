@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - LMS Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Configs -->
+    <script src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+<body class="bg-surface text-textMain h-screen overflow-y-auto font-sans antialiased pb-20">
+
+    <header class="h-16 px-4 border-b border-borderSubtle flex items-center justify-between sticky top-0 bg-surface/90 backdrop-blur-md z-10">
+        <h1 class="text-lg font-bold flex items-center gap-2">Profil & Rapor Mini</h1>
+        <button class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent">
+            <i class="ph-bold ph-gear"></i>
+        </button>
+    </header>
+
+    <main class="p-5 space-y-6">
+        
+        <!-- Utama Profile & Rank -->
+        <div class="bg-base border border-borderSubtle rounded-2xl p-5 shadow-sm flex flex-col items-center text-center">
+            <div class="w-20 h-20 rounded-full bg-accentLight border-4 border-surface shadow-sm mb-3 flex items-center justify-center text-3xl font-bold text-accent relative">
+                K
+                <div class="absolute -bottom-2 bg-goldLight border border-goldText text-goldText text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Lv. 14</div>
+            </div>
+            <h2 class="font-bold text-lg text-textMain">Keith</h2>
+            <p class="text-xs text-textMuted mb-4">Kelas XI IPA 1</p>
+            
+            <div class="w-full text-left bg-surface p-3 rounded-xl border border-borderSubtle shadow-sm">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="font-bold text-textMain flex items-center gap-1"><i class="ph-fill ph-star text-goldText"></i> Siswa Ambis Rank</span>
+                    <span class="text-textMuted font-medium">1.250 / 1.500 XP</span>
+                </div>
+                <div class="w-full bg-base border border-borderSubtle rounded-full h-2.5">
+                    <div class="bg-accent h-full rounded-full transition-all duration-500" style="width: 80%"></div>
+                </div>
+                <p class="text-[10px] text-center text-textMuted mt-2">Dapatkan 250 XP lagi untuk naik level!</p>
+            </div>
+        </div>
+
+        <!-- Statistik Kehadiran & Nilai -->
+        <div>
+            <h3 class="font-bold text-xs mb-3 uppercase tracking-wider text-textMuted flex items-center gap-1.5"><i class="ph-fill ph-chart-bar text-accent text-base"></i> Statistik Bulan Ini</h3>
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm">
+                    <div class="w-9 h-9 rounded-lg bg-successLight text-success flex items-center justify-center text-lg mx-auto mb-2">
+                        <i class="ph-fill ph-calendar-check"></i>
+                    </div>
+                    <p class="text-lg font-black text-textMain leading-none">96<span class="text-xs font-bold text-textMuted">%</span></p>
+                    <p class="text-[10px] text-textMuted font-medium mt-1">Kehadiran</p>
+                </div>
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm">
+                    <div class="w-9 h-9 rounded-lg bg-accentLight text-accent flex items-center justify-center text-lg mx-auto mb-2">
+                        <i class="ph-fill ph-exam"></i>
+                    </div>
+                    <p class="text-lg font-black text-textMain leading-none">87<span class="text-xs font-bold text-textMuted">.</span><span class="text-sm font-bold">5</span></p>
+                    <p class="text-[10px] text-textMuted font-medium mt-1">Rata-rata Nilai</p>
+                </div>
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm">
+                    <div class="w-9 h-9 rounded-lg bg-warningLight text-warning flex items-center justify-center text-lg mx-auto mb-2">
+                        <i class="ph-fill ph-fire"></i>
+                    </div>
+                    <p class="text-lg font-black text-textMain leading-none">12</p>
+                    <p class="text-[10px] text-textMuted font-medium mt-1">Streak Hari</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Badge / Achievement -->
+        <div>
+            <h3 class="font-bold text-xs mb-3 uppercase tracking-wider text-textMuted flex items-center gap-1.5"><i class="ph-fill ph-medal text-goldText text-base"></i> Badge Terkumpul</h3>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                <div class="flex-shrink-0 w-20 bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm card-lift cursor-pointer">
+                    <div class="text-2xl mb-1">🔥</div>
+                    <p class="text-[10px] font-bold text-textMain leading-tight">7-Day Streak</p>
+                </div>
+                <div class="flex-shrink-0 w-20 bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm card-lift cursor-pointer">
+                    <div class="text-2xl mb-1">🧬</div>
+                    <p class="text-[10px] font-bold text-textMain leading-tight">Bio Master</p>
+                </div>
+                <div class="flex-shrink-0 w-20 bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm card-lift cursor-pointer">
+                    <div class="text-2xl mb-1">💬</div>
+                    <p class="text-[10px] font-bold text-textMain leading-tight">Diskusi Aktif</p>
+                </div>
+                <div class="flex-shrink-0 w-20 bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm card-lift cursor-pointer">
+                    <div class="text-2xl mb-1">⏰</div>
+                    <p class="text-[10px] font-bold text-textMain leading-tight">Tepat Waktu</p>
+                </div>
+                <div class="flex-shrink-0 w-20 bg-base border border-borderStrong rounded-xl p-3 text-center shadow-sm opacity-40 cursor-default">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="text-[10px] font-bold text-textMuted leading-tight">???</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="bg-surface border border-borderStrong rounded-2xl p-5 shadow-sm">
+            <h3 class="font-bold text-xs mb-3 uppercase tracking-wider text-textMuted flex items-center gap-1.5"><i class="ph-fill ph-trophy text-goldText text-base"></i> Top 3 Minggu Ini</h3>
+            <ul class="space-y-2">
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-goldLight border border-goldText/30 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="font-black text-goldText w-4 text-center">1</span>
+                        <div class="w-8 h-8 rounded-full bg-surface border border-goldLight flex items-center justify-center text-xs font-bold text-textMain">V</div>
+                        <span class="text-sm font-bold text-textMain">Vianna</span>
+                    </div>
+                    <span class="text-xs font-black text-goldText">320 XP</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl border border-borderSubtle">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-gray-400 w-4 text-center">2</span>
+                        <div class="w-8 h-8 rounded-full bg-gray-200 border border-borderSubtle flex items-center justify-center text-xs font-bold text-textMuted">A</div>
+                        <span class="text-sm font-medium text-textMain">Andi</span>
+                    </div>
+                    <span class="text-xs font-semibold text-textMuted">280 XP</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl border-2 border-accent/20 relative highlight-self">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-accent w-4 text-center">3</span>
+                        <div class="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shadow-[0_0_0_2px_#ffffff]">K</div>
+                        <span class="text-sm font-bold text-textMain line-clamp-1">Keith (Kamu)</span>
+                    </div>
+                    <span class="text-xs font-bold text-accent">210 XP</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Rapor Mini per Mapel -->
+        <div>
+            <h3 class="font-bold text-xs mb-3 uppercase tracking-wider text-textMuted flex items-center gap-1.5"><i class="ph-fill ph-notebook text-accent text-base"></i> Nilai per Mata Pelajaran</h3>
+            <div class="space-y-2.5">
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 shadow-sm">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-accentLight text-accent flex items-center justify-center text-sm"><i class="ph-fill ph-microscope"></i></div>
+                            <span class="text-xs font-bold text-textMain">Biologi Lintas Minat</span>
+                        </div>
+                        <span class="text-xs font-black text-accent">92</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-bar-fill bg-accent" style="width: 92%"></div></div>
+                </div>
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 shadow-sm">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm"><i class="ph-fill ph-function"></i></div>
+                            <span class="text-xs font-bold text-textMain">Matematika Wajib</span>
+                        </div>
+                        <span class="text-xs font-black text-blue-600">85</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-bar-fill bg-blue-500" style="width: 85%"></div></div>
+                </div>
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 shadow-sm">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm"><i class="ph-fill ph-book-open"></i></div>
+                            <span class="text-xs font-bold text-textMain">Bahasa Indonesia</span>
+                        </div>
+                        <span class="text-xs font-black text-rose-600">88</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-bar-fill bg-rose-500" style="width: 88%"></div></div>
+                </div>
+                <div class="bg-base border border-borderSubtle rounded-xl p-3 shadow-sm">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm"><i class="ph-fill ph-atom"></i></div>
+                            <span class="text-xs font-bold text-textMain">Fisika Khusus</span>
+                        </div>
+                        <span class="text-xs font-black text-amber-600">78</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-bar-fill bg-amber-500" style="width: 78%"></div></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ekstrakurikuler -->
+        <div>
+            <h3 class="font-bold text-xs mb-3 uppercase tracking-wider text-textMuted flex items-center gap-1.5"><i class="ph-fill ph-users-three text-accent text-base"></i> Ekstrakurikuler Aktif</h3>
+            <div class="border border-borderSubtle rounded-xl overflow-hidden shadow-sm">
+                <div class="h-16 bg-gradient-to-r from-accentLight to-base relative">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-30"><i class="ph-fill ph-microphone-stage text-5xl text-accent"></i></div>
+                </div>
+                <div class="p-3 bg-surface">
+                    <h4 class="font-bold text-sm">OneTalk Club</h4>
+                    <p class="text-[10px] text-textMuted mt-0.5">Divisi Lomba (Public Speaking)</p>
+                    <div class="mt-3 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                            <span class="font-medium text-textMain text-[10px]">Jumat, 15:00</span>
+                        </div>
+                        <button class="text-[10px] font-bold text-accent bg-accentLight px-2 py-1 rounded hover:bg-accent/20 transition">Buka Chat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-borderSubtle flex justify-around items-center h-16 pb-safe z-50 shadow-nav">
+        <a href="../dashboard/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-house text-xl"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <a href="../chat/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-chat-teardrop-text text-xl"></i>
+            <span class="text-[10px] font-medium">Live</span>
+        </a>
+        <a href="../jadwal/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-calendar-blank text-xl"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </a>
+        <a href="../vault/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5 relative">
+            <div class="absolute top-0 right-3 w-2 h-2 bg-danger rounded-full border border-surface"></div>
+            <i class="ph-bold ph-folder-notch text-xl"></i>
+            <span class="text-[10px] font-medium">Vault</span>
+        </a>
+        <a href="../profile/index.html" class="flex flex-col items-center justify-center gap-1 text-accent w-1/5">
+            <div class="px-4 py-1 bg-accentLight rounded-full transition"><i class="ph-fill ph-user text-xl"></i></div>
+            <span class="text-[10px] font-bold">Profil</span>
+        </a>
+    </nav>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <script src="../js/command-palette.js"></script>
+</body>
+</html>

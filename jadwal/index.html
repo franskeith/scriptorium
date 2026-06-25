@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal - LMS Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Configs -->
+    <script src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+<body class="bg-surface text-textMain h-screen overflow-y-auto font-sans antialiased pb-20">
+
+    <!-- Header -->
+    <header class="h-16 px-4 border-b border-borderSubtle flex items-center justify-between sticky top-0 bg-surface/90 backdrop-blur-md z-10">
+        <h1 class="text-lg font-bold">Jadwal Kelas</h1>
+        <button class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent">
+            <i class="ph-bold ph-bell"></i>
+        </button>
+    </header>
+
+    <main class="p-5">
+        <!-- Header & Toggle Kalender -->
+        <div class="mb-5 flex justify-between items-center">
+            <div>
+                <h3 class="font-bold text-lg">Semua Jadwal</h3>
+                <p class="text-xs text-textMuted">Semester 4 • Rombel A</p>
+            </div>
+            <!-- Toggle Kalender Button -->
+            <!-- We will use inline script for simple UI toggle in prototype -->
+            <button onclick="document.getElementById('calendar-widget').classList.toggle('hidden')" class="bg-base border border-borderStrong text-textMain text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-2 hover:bg-surfaceHover transition shadow-sm">
+                <i class="ph-bold ph-calendar-plus text-accent text-base"></i> <span class="hidden sm:inline">Kalender</span> Event
+            </button>
+        </div>
+
+        <!-- KALENDER BISA HIDE/SHOW (Default: hidden, unless toggled) -->
+        <div id="calendar-widget" class="hidden bg-base border border-borderStrong rounded-2xl p-4 shadow-sm mb-6 transition-all duration-300">
+             <div class="flex justify-between items-center mb-3">
+                 <h4 class="font-bold text-sm text-textMain">Mei 2026</h4>
+                 <div class="flex gap-2">
+                     <button class="w-7 h-7 rounded-full bg-surface flex items-center justify-center border border-borderStrong hover:border-accent hover:text-accent transition"><i class="ph-bold ph-caret-left text-xs"></i></button>
+                     <button class="w-7 h-7 rounded-full bg-surface flex items-center justify-center border border-borderStrong hover:border-accent hover:text-accent transition"><i class="ph-bold ph-caret-right text-xs"></i></button>
+                 </div>
+             </div>
+             
+             <!-- Days Header -->
+             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-textMuted mb-2">
+                 <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+             </div>
+             
+             <!-- Dates (mock) -->
+             <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-textMain">
+                 <!-- Empty padding for May 2026 starts on Friday -->
+                 <div class="py-1.5"></div><div class="py-1.5"></div><div class="py-1.5"></div><div class="py-1.5"></div>
+                 
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">1</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">2</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">3</div>
+                 
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">4</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">5</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">6</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">7</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">8</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">9</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">10</div>
+
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">11</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">12</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer relative">13
+                     <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-accent rounded-full"></div>
+                 </div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">14</div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">15</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer relative">16
+                     <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-warning rounded-full"></div>
+                 </div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">17</div>
+
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">18</div>
+                 <div class="py-1.5 rounded-lg bg-surface relative">19
+                     <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-success rounded-full"></div>
+                 </div>
+                 <!-- Today -->
+                 <div class="py-1.5 rounded-lg bg-accent text-white font-bold relative shadow-sm">20
+                     <div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-warning rounded-full border-2 border-surface"></div>
+                 </div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer relative">21
+                     <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-accent rounded-full"></div>
+                 </div>
+                 <div class="py-1.5 rounded-lg bg-surface hover:bg-borderSubtle cursor-pointer">22</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">23</div>
+                 <div class="py-1.5 rounded-lg bg-surface text-danger cursor-pointer">24</div>
+             </div>
+             
+             <!-- Event Legends -->
+             <div class="mt-4 pt-3 border-t border-borderSubtle grid gap-2">
+                 <div class="flex bg-surfaceHover rounded-lg p-2 items-center gap-3">
+                     <div class="w-1.5 h-6 bg-warning rounded-full"></div>
+                     <div>
+                         <p class="text-[10px] text-textMuted font-semibold">20 Mei • 08:30</p>
+                         <p class="text-xs text-textMain font-bold">UTS Biologi (Praktek)</p>
+                     </div>
+                 </div>
+                 <div class="flex bg-surfaceHover rounded-lg p-2 items-center gap-3">
+                     <div class="w-1.5 h-6 bg-accent rounded-full"></div>
+                     <div>
+                         <p class="text-[10px] text-textMuted font-semibold">21 Mei • 12:00</p>
+                         <p class="text-xs text-textMain font-bold">Deadline Sketsa Sel</p>
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+        <!-- TABEL MATA PELAJARAN MINGGUAN (Tampilan Utama) -->
+        <div class="flex items-center gap-2 mb-4 mt-2">
+            <i class="ph-bold ph-table text-accent text-xl bg-accentLight p-1.5 rounded-lg border border-accent/20"></i>
+            <h4 class="font-bold text-textMain text-sm">Jadwal Pelajaran Kelas</h4>
+        </div>
+        
+        <!-- Table container with overflow -->
+        <div class="overflow-x-auto pb-4 -mx-1 px-1 custom-scrollbar">
+             <div class="min-w-[650px] border border-borderStrong rounded-2xl bg-base overflow-hidden shadow-sm">
+                 <table class="w-full text-left border-collapse">
+                     <thead class="bg-surface text-xs text-textMuted border-b border-borderStrong">
+                         <tr>
+                             <th class="py-3 px-4 font-bold border-r border-borderSubtle w-24 align-top">Waktu</th>
+                             <th class="py-3 px-4 font-bold border-r border-borderSubtle w-1/5">Senin</th>
+                             <th class="py-3 pl-3 pr-4 font-bold border-r border-borderStrong w-1/5 bg-accentLight/30 text-accent outline outline-1 outline-accent/20 relative">
+                                <!-- Hari Ini Indicator -->
+                                <div class="absolute -top-px left-0 w-full h-1 bg-accent"></div>
+                                Selasa <span class="bg-accent text-white text-[9px] px-1.5 py-0.5 rounded ml-1">Hari Ini</span>
+                             </th>
+                             <th class="py-3 px-4 font-bold border-r border-borderSubtle w-1/5">Rabu</th>
+                             <th class="py-3 px-4 font-bold border-r border-borderSubtle w-1/5">Kamis</th>
+                             <th class="py-3 px-4 font-bold w-1/5">Jumat</th>
+                         </tr>
+                     </thead>
+                     <tbody class="text-xs border-b border-borderStrong">
+                         <!-- Sesi 1 -->
+                         <tr class="border-b border-borderSubtle group hover:bg-surface/50 transition">
+                             <td class="py-3 px-4 text-textMuted font-semibold border-r border-borderSubtle whitespace-nowrap">07:00 - 08:30</td>
+                             <td class="py-3 px-4 border-r border-borderSubtle border-b-0 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Upacara / Wali Kelas</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-user-circle"></i> Bu Ratna</span>
+                             </td>
+                             <td class="py-3 pl-3 pr-4 border-r border-borderStrong border-l border-l-borderStrong bg-accentLight/10 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Pendidikan Agama</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-chalkboard-teacher"></i> Pak Yudi</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Seni Budaya</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-palette"></i> Bu Citra</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Bahasa Inggris</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-translate"></i> Mr. John</span>
+                             </td>
+                             <td class="py-3 px-4 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">PJOK</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-whistle"></i> Pak Budi</span>
+                             </td>
+                         </tr>
+                         
+                         <!-- Sesi 2 (Aktif) -->
+                         <tr class="border-b border-borderSubtle group hover:bg-surface/50 transition relative">
+                             <td class="py-3 px-4 border-r border-borderSubtle whitespace-nowrap align-top">
+                                 <div class="text-accent font-bold mb-1 flex items-center gap-1.5"><div class="w-1.5 h-1.5 bg-accent rounded-full animate-pulse"></div> 08:30</div>
+                                 <div class="text-textMuted font-semibold mt-auto pt-4 border-t border-dashed border-borderSubtle">10:00</div>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed align-top">
+                                 <span class="font-bold text-textMain block mb-0.5">Bahasa Indonesia</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-book-open"></i> Bu Ratna</span>
+                             </td>
+                             <td class="py-3 pl-3 pr-4 border-r border-borderStrong align-top bg-accentLight/40 shadow-[inset_3px_0_0_#9333ea]">
+                                 <span class="font-bold text-accent block mb-0.5">Biologi Lintas Minat</span>
+                                 <span class="text-[10px] text-accent/80 flex items-center gap-1 mb-2 font-medium"><i class="ph-fill ph-microscope"></i> Pak Win Ce</span>
+                                 
+                                 <a href="../chat/index.html" class="inline-flex w-full items-center justify-center gap-1.5 bg-accent hover:bg-accentHover text-white text-[10px] py-1.5 rounded-lg font-bold transition shadow-sm">
+                                     Join Live Chat <div class="w-1.5 h-1.5 bg-red-400 rounded-full animate-ping ml-1"></div>
+                                 </a>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed align-top">
+                                 <span class="font-bold text-textMain block mb-0.5">Fisika Khusus</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-atom"></i> Bu Sari</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed align-top">
+                                 <span class="font-bold text-textMain block mb-0.5">Matematika Wajib</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-function"></i> Pak Hendy</span>
+                             </td>
+                             <td class="py-3 px-4 leading-relaxed align-top">
+                                 <span class="font-bold text-textMain block mb-0.5">PJOK (Praktek)</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-sneaker"></i> Pak Budi</span>
+                                 <span class="block mt-1 text-[10px] text-warning bg-warningLight/50 px-1 inline-block rounded">Bawa baju olahraga</span>
+                             </td>
+                         </tr>
+
+                         <!-- Istirahat -->
+                         <tr class="border-b border-borderSubtle bg-surfaceHover/80">
+                             <td class="py-2.5 px-4 font-bold text-textMain border-r border-borderSubtle text-[10px] text-center tracking-widest uppercase" colspan="6">
+                                 <div class="flex items-center justify-center gap-2">
+                                     <div class="h-px bg-borderStrong flex-1"></div>
+                                     <i class="ph-bold ph-coffee text-accent text-sm"></i> ISTIRAHAT (10:00 - 10:15)
+                                     <div class="h-px bg-borderStrong flex-1"></div>
+                                 </div>
+                             </td>
+                         </tr>
+                         
+                         <!-- Sesi 3 -->
+                         <tr class="border-b border-borderSubtle group hover:bg-surface/50 transition">
+                             <td class="py-3 px-4 text-textMuted font-semibold border-r border-borderSubtle whitespace-nowrap">10:15 - 11:45</td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Sejarah Ind</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-hourglass-high"></i> Pak Ahmad</span>
+                             </td>
+                             <td class="py-3 pl-3 pr-4 border-r border-borderStrong bg-accentLight/10 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Matematika Wajib</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-function"></i> Pak Hendy</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Fisika Lanjutan</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-atom"></i> Bu Sari</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">PKn Terapan</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-scales"></i> Bu Siti</span>
+                             </td>
+                             <td class="py-3 px-4 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Kimia Dasar</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-flask"></i> Pak Joko</span>
+                             </td>
+                         </tr>
+
+                         <!-- Sesi 4 -->
+                         <tr class="group hover:bg-surface/50 transition">
+                             <td class="py-3 px-4 text-textMuted font-semibold border-r border-borderSubtle whitespace-nowrap">12:30 - 14:00</td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Ekskul (Opsional)</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-users-three"></i> Pendamping</span>
+                             </td>
+                             <td class="py-3 pl-3 pr-4 border-r border-borderStrong bg-accentLight/10 leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Bahasa Indonesia</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-book-open"></i> Bu Ratna</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle leading-relaxed">
+                                 <span class="font-bold text-textMain block mb-0.5">Kimia Lab</span>
+                                 <span class="text-[10px] text-textMuted flex items-center gap-1"><i class="ph-fill ph-flask"></i> Pak Joko</span>
+                             </td>
+                             <td class="py-3 px-4 border-r border-borderSubtle text-textMuted italic flex items-center justify-center h-full pt-6 border-b-0">
+                                <span class="bg-surface border border-borderSubtle px-3 py-1 rounded-full text-[10px]">Pulang Pukul 12:00</span>
+                             </td>
+                             <td class="py-3 px-4 text-textMuted italic flex items-center justify-center h-full pt-6 border-b-0">
+                                <span class="bg-surface border border-borderSubtle px-3 py-1 rounded-full text-[10px]">Pulang Pukul 12:00</span>
+                             </td>
+                         </tr>
+                     </tbody>
+                 </table>
+             </div>
+             
+             <!-- Helper Hint Text -->
+             <p class="text-[10px] font-semibold text-textMuted/70 mt-2.5 flex items-center gap-1.5 uppercase tracking-wider">
+                <i class="ph-bold ph-arrows-left-right text-base text-textMuted"></i> 
+                Geser tabel secara horizontal untuk melihat hari lain
+             </p>
+        </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-borderSubtle flex justify-around items-center h-16 pb-safe z-50 shadow-nav">
+        <a href="../dashboard/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-house text-xl"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <!-- Live (Chat) -->
+        <a href="../chat/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-chat-teardrop-text text-xl"></i>
+            <span class="text-[10px] font-medium">Live</span>
+        </a>
+        <!-- Aktiv (Jadwal) -->
+        <a href="../jadwal/index.html" class="flex flex-col items-center justify-center gap-1 text-accent w-1/5">
+            <div class="px-4 py-1 bg-accentLight rounded-full transition"><i class="ph-fill ph-calendar-blank text-xl"></i></div>
+            <span class="text-[10px] font-bold">Jadwal</span>
+        </a>
+        <!-- Vault -->
+        <a href="../vault/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5 relative">
+            <div class="absolute top-0 right-3 w-2 h-2 bg-danger rounded-full border border-surface"></div>
+            <i class="ph-bold ph-folder-notch text-xl"></i>
+            <span class="text-[10px] font-medium">Vault</span>
+        </a>
+        <!-- Profil -->
+        <a href="../profile/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-user text-xl"></i>
+            <span class="text-[10px] font-medium">Profil</span>
+        </a>
+    </nav>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <script src="../js/command-palette.js"></script>
+</body>
+</html>

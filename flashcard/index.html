@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard - LMS Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        /* ---- Card Stack ---- */
+        .card-stack { perspective: 1200px; }
+        .flash-card {
+            position: absolute; inset: 0;
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.08s ease, box-shadow 0.15s ease;
+            transform-style: preserve-3d;
+            cursor: grab;
+        }
+        .flash-card.dragging { cursor: grabbing; transition: none; }
+        .flash-card.swipe-left {
+            transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.4s ease;
+            transform: translateX(-150%) rotate(-25deg) !important;
+            opacity: 0;
+        }
+        .flash-card.swipe-right {
+            transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.4s ease;
+            transform: translateX(150%) rotate(25deg) !important;
+            opacity: 0;
+        }
+
+        /* ---- Card Flip ---- */
+        .flip-inner { 
+            transition: transform 0.5s cubic-bezier(0.4,0,0.2,1); 
+            transform-style: preserve-3d; 
+            position: relative; width: 100%; height: 100%;
+        }
+        .flip-inner.flipped { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+        .flip-back { transform: rotateY(180deg); }
+
+        /* ---- Overlays ---- */
+        .swipe-label {
+            position: absolute; top: 2rem; z-index: 10;
+            padding: 0.5rem 1.25rem; border-radius: 0.75rem;
+            font-weight: 800; font-size: 1.1rem; text-transform: uppercase;
+            opacity: 0; transition: opacity 0.15s ease;
+            letter-spacing: 0.05em;
+            border: 3px solid;
+        }
+        .swipe-label.correct { right: 1.5rem; color: #2e8c68; border-color: #2e8c68; background: #e4f5ee; }
+        .swipe-label.wrong { left: 1.5rem; color: #d94b4b; border-color: #d94b4b; background: #fdecec; }
+
+        /* ---- Confetti ---- */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(60vh) rotate(720deg) scale(0.3); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed; top: -10px; z-index: 200;
+            width: 10px; height: 10px; border-radius: 2px;
+            animation: confettiFall 1.5s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+            pointer-events: none;
+        }
+
+        /* ---- Shake ---- */
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-12px) rotate(-2deg); }
+            40% { transform: translateX(12px) rotate(2deg); }
+            60% { transform: translateX(-8px) rotate(-1deg); }
+            80% { transform: translateX(8px) rotate(1deg); }
+        }
+        .shake-it { animation: cardShake 0.5s ease; }
+
+        /* ---- Bounce In ---- */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.95); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .bounce-in { animation: bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+
+        /* ---- Counter ---- */
+        @keyframes countUp {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .count-up { animation: countUp 0.4s ease forwards; }
+
+        /* ---- MCQ ---- */
+        .mcq-option {
+            transition: all 0.2s ease;
+        }
+        .mcq-option.correct-answer {
+            background: #e4f5ee !important; border-color: #2e8c68 !important; color: #2e8c68 !important;
+            transform: scale(1.02);
+        }
+        .mcq-option.wrong-answer {
+            background: #fdecec !important; border-color: #d94b4b !important; color: #d94b4b !important;
+        }
+        .mcq-option:disabled { cursor: default; }
+
+        /* ---- Progress ring ---- */
+        .progress-ring { transform: rotate(-90deg); }
+    </style>
+</head>
+<body class="bg-surface text-textMain h-screen overflow-y-auto font-sans antialiased pb-20">
+
+    <!-- Header -->
+    <header class="h-16 px-4 border-b border-borderSubtle flex items-center justify-between sticky top-0 bg-surface/90 backdrop-blur-md z-10">
+        <div class="flex items-center gap-3">
+            <a href="../dashboard/index.html" class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent transition">
+                <i class="ph-bold ph-arrow-left text-lg"></i>
+            </a>
+            <h1 class="text-lg font-bold flex items-center gap-2">
+                <i class="ph-fill ph-cards text-accent"></i> Flashcard
+            </h1>
+        </div>
+        <button onclick="showHistory()" class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent transition relative" title="Riwayat Belajar">
+            <i class="ph-bold ph-clock-counter-clockwise text-lg"></i>
+        </button>
+    </header>
+
+    <!-- ========== SCREENS (shown/hidden via JS) ========== -->
+
+    <!-- SCREEN 1: Topic & Mode Picker -->
+    <div id="screen-picker" class="p-5 space-y-6">
+        <!-- Greeting -->
+        <div class="text-center pt-4 pb-2">
+            <div class="text-5xl mb-3">🧠</div>
+            <h2 class="text-xl font-black text-textMain">Latihan Flashcard</h2>
+            <p class="text-sm text-textMuted mt-1">Pilih topik & mode belajar kamu</p>
+        </div>
+
+        <!-- Topic Selection -->
+        <div>
+            <h3 class="font-bold text-xs uppercase tracking-wider text-textMuted mb-3 flex items-center gap-1.5">
+                <i class="ph-fill ph-book-open text-accent text-base"></i> Pilih Topik
+            </h3>
+            <div class="grid grid-cols-2 gap-3" id="topic-grid">
+                <button class="topic-btn bg-base border-2 border-accent text-left rounded-2xl p-4 transition-all group card-lift shadow-sm" data-topic="biologi-sel" onclick="selectTopic(this)">
+                    <div class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">🧬</div>
+                    <h4 class="font-bold text-sm text-textMain">Sel & Organel</h4>
+                    <p class="text-[10px] text-textMuted font-medium mt-0.5">Biologi • 8 kartu</p>
+                </button>
+                <button class="topic-btn bg-base border-2 border-transparent hover:border-borderStrong text-left rounded-2xl p-4 transition-all group card-lift shadow-sm" data-topic="fisika-gaya" onclick="selectTopic(this)">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">⚡</div>
+                    <h4 class="font-bold text-sm text-textMain">Gaya & Gerak</h4>
+                    <p class="text-[10px] text-textMuted font-medium mt-0.5">Fisika • 6 kartu</p>
+                </button>
+                <button class="topic-btn bg-base border-2 border-transparent hover:border-borderStrong text-left rounded-2xl p-4 transition-all group card-lift shadow-sm" data-topic="mtk-turunan" onclick="selectTopic(this)">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">📐</div>
+                    <h4 class="font-bold text-sm text-textMain">Turunan Fungsi</h4>
+                    <p class="text-[10px] text-textMuted font-medium mt-0.5">Matematika • 6 kartu</p>
+                </button>
+                <button class="topic-btn bg-base border-2 border-transparent hover:border-borderStrong text-left rounded-2xl p-4 transition-all group card-lift shadow-sm" data-topic="bind-teks" onclick="selectTopic(this)">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition-transform">📝</div>
+                    <h4 class="font-bold text-sm text-textMain">Jenis Teks</h4>
+                    <p class="text-[10px] text-textMuted font-medium mt-0.5">B. Indonesia • 6 kartu</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div>
+            <h3 class="font-bold text-xs uppercase tracking-wider text-textMuted mb-3 flex items-center gap-1.5">
+                <i class="ph-fill ph-game-controller text-accent text-base"></i> Mode Belajar
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="mode-swipe-btn" class="mode-btn bg-accent text-white text-left rounded-2xl p-4 transition-all shadow-md border-2 border-accent" data-mode="swipe" onclick="selectMode(this)">
+                    <div class="text-3xl mb-2">👆</div>
+                    <h4 class="font-bold text-sm">Swipe Mode</h4>
+                    <p class="text-[10px] opacity-80 mt-0.5">Geser kiri/kanan</p>
+                </button>
+                <button id="mode-mcq-btn" class="mode-btn bg-base text-textMain text-left rounded-2xl p-4 transition-all shadow-sm border-2 border-transparent hover:border-borderStrong" data-mode="mcq" onclick="selectMode(this)">
+                    <div class="text-3xl mb-2">🅰️</div>
+                    <h4 class="font-bold text-sm">Pilihan Ganda</h4>
+                    <p class="text-[10px] text-textMuted mt-0.5">4 pilihan jawaban</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Start Button -->
+        <button onclick="startSession()" class="w-full py-3.5 bg-accent hover:bg-accentHover text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]">
+            <i class="ph-bold ph-play text-lg"></i> Mulai Belajar
+        </button>
+
+        <!-- Recent History Mini -->
+        <div id="recent-history" class="hidden">
+            <h3 class="font-bold text-xs uppercase tracking-wider text-textMuted mb-3 flex items-center gap-1.5">
+                <i class="ph-fill ph-clock-counter-clockwise text-textMuted text-base"></i> Terakhir Belajar
+            </h3>
+            <div id="recent-history-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: SWIPE MODE -->
+    <div id="screen-swipe" class="hidden p-5 flex flex-col" style="height: calc(100vh - 4rem - 4rem);">
+        <!-- Progress -->
+        <div class="flex items-center gap-3 mb-5">
+            <button onclick="exitSession()" class="text-textMuted hover:text-accent transition"><i class="ph-bold ph-x text-lg"></i></button>
+            <div class="flex-1 bg-base border border-borderSubtle rounded-full h-3 overflow-hidden">
+                <div id="swipe-progress" class="h-full bg-accent rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <span id="swipe-counter" class="text-xs font-bold text-textMuted min-w-[3rem] text-right">0/0</span>
+        </div>
+
+        <!-- Swipe hints -->
+        <div class="flex justify-between items-center mb-3 px-2">
+            <span class="text-xs font-bold text-danger flex items-center gap-1 opacity-60"><i class="ph-bold ph-arrow-left"></i> Belum hafal</span>
+            <span class="text-xs font-bold text-success flex items-center gap-1 opacity-60">Sudah hafal <i class="ph-bold ph-arrow-right"></i></span>
+        </div>
+
+        <!-- Card Area -->
+        <div class="card-stack flex-1 relative mx-auto w-full max-w-sm" id="swipe-card-area">
+            <!-- Cards injected by JS -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-center gap-6 mt-5">
+            <button onclick="swipeAction('wrong')" class="w-14 h-14 rounded-full bg-dangerLight border-2 border-danger/30 text-danger flex items-center justify-center text-2xl hover:scale-110 active:scale-95 transition-transform shadow-sm">
+                <i class="ph-bold ph-x"></i>
+            </button>
+            <button onclick="flipCurrentCard()" class="w-12 h-12 rounded-full bg-base border-2 border-borderStrong text-textMuted flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-transform shadow-sm" title="Balik kartu">
+                <i class="ph-bold ph-arrows-counter-clockwise"></i>
+            </button>
+            <button onclick="swipeAction('correct')" class="w-14 h-14 rounded-full bg-successLight border-2 border-success/30 text-success flex items-center justify-center text-2xl hover:scale-110 active:scale-95 transition-transform shadow-sm">
+                <i class="ph-bold ph-check"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: MCQ MODE -->
+    <div id="screen-mcq" class="hidden p-5 flex flex-col" style="height: calc(100vh - 4rem - 4rem);">
+        <!-- Progress -->
+        <div class="flex items-center gap-3 mb-5">
+            <button onclick="exitSession()" class="text-textMuted hover:text-accent transition"><i class="ph-bold ph-x text-lg"></i></button>
+            <div class="flex-1 bg-base border border-borderSubtle rounded-full h-3 overflow-hidden">
+                <div id="mcq-progress" class="h-full bg-accent rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <span id="mcq-counter" class="text-xs font-bold text-textMuted min-w-[3rem] text-right">0/0</span>
+        </div>
+
+        <!-- Question Card -->
+        <div id="mcq-card" class="bg-base border border-borderStrong rounded-2xl p-6 shadow-sm mb-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span id="mcq-topic-badge" class="text-[10px] font-bold bg-accentLight text-accent px-2 py-0.5 rounded-full">BIOLOGI</span>
+                <span id="mcq-diff-badge" class="text-[10px] font-bold bg-warningLight text-warning px-2 py-0.5 rounded-full">KARTU 1</span>
+            </div>
+            <h3 id="mcq-question" class="text-base font-bold text-textMain leading-relaxed">Pertanyaan akan muncul di sini...</h3>
+        </div>
+
+        <!-- MCQ Options -->
+        <div id="mcq-options" class="space-y-2.5 flex-1">
+            <!-- Options injected by JS -->
+        </div>
+
+        <!-- Next Button (shown after answering) -->
+        <button id="mcq-next-btn" class="hidden w-full py-3 bg-accent hover:bg-accentHover text-white text-sm font-bold rounded-xl transition-all mt-4 flex items-center justify-center gap-2" onclick="nextMCQ()">
+            Lanjut <i class="ph-bold ph-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- SCREEN 4: RESULTS -->
+    <div id="screen-results" class="hidden p-5">
+        <div class="text-center pt-8 pb-4">
+            <div id="result-emoji" class="text-6xl mb-3 bounce-in">🎉</div>
+            <h2 id="result-title" class="text-xl font-black text-textMain mb-1">Sesi Selesai!</h2>
+            <p id="result-subtitle" class="text-sm text-textMuted">Kamu sudah menyelesaikan semua kartu</p>
+        </div>
+
+        <!-- Score Ring -->
+        <div class="flex justify-center my-6">
+            <div class="relative w-32 h-32">
+                <svg class="progress-ring w-full h-full" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" stroke="#e2e4e9" stroke-width="10" fill="none"/>
+                    <circle id="result-ring" cx="60" cy="60" r="52" stroke="#6b4d96" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" style="transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1) 0.3s"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="result-percent" class="text-3xl font-black text-accent">0%</span>
+                    <span class="text-[10px] text-textMuted font-bold">BENAR</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="bg-successLight border border-success/20 rounded-xl p-3 text-center shadow-sm">
+                <p id="result-correct" class="text-2xl font-black text-success count-up">0</p>
+                <p class="text-[10px] text-success font-bold mt-0.5">Benar</p>
+            </div>
+            <div class="bg-dangerLight border border-danger/20 rounded-xl p-3 text-center shadow-sm">
+                <p id="result-wrong" class="text-2xl font-black text-danger count-up" style="animation-delay:0.15s">0</p>
+                <p class="text-[10px] text-danger font-bold mt-0.5">Salah</p>
+            </div>
+            <div class="bg-accentLight border border-accent/20 rounded-xl p-3 text-center shadow-sm">
+                <p id="result-streak" class="text-2xl font-black text-accent count-up" style="animation-delay:0.3s">0</p>
+                <p class="text-[10px] text-accent font-bold mt-0.5">🔥 Streak</p>
+            </div>
+        </div>
+
+        <!-- XP Reward -->
+        <div id="result-xp" class="bg-goldLight border border-goldText/30 rounded-xl p-4 flex items-center gap-3 mb-6 shadow-sm bounce-in" style="animation-delay: 0.5s">
+            <div class="w-12 h-12 rounded-xl bg-white/80 text-goldText flex items-center justify-center text-2xl shadow-sm">🏅</div>
+            <div>
+                <p class="font-black text-goldText text-lg leading-tight">+<span id="result-xp-val">0</span> XP</p>
+                <p class="text-[10px] text-goldText/80 font-medium">Reward sesi flashcard</p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="space-y-2.5">
+            <button onclick="retrySession()" class="w-full py-3 bg-accent hover:bg-accentHover text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-md">
+                <i class="ph-bold ph-arrow-counter-clockwise text-lg"></i> Ulangi Lagi
+            </button>
+            <button onclick="backToPicker()" class="w-full py-3 bg-base border border-borderStrong text-textMain text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 hover:bg-surfaceHover">
+                <i class="ph-bold ph-cards text-lg"></i> Pilih Topik Lain
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: HISTORY -->
+    <div id="screen-history" class="hidden p-5 space-y-4">
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-black text-textMain flex items-center gap-2"><i class="ph-fill ph-clock-counter-clockwise text-accent"></i> Riwayat Belajar</h2>
+            <button onclick="hideHistory()" class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent transition">
+                <i class="ph-bold ph-x"></i>
+            </button>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="grid grid-cols-2 gap-3 mb-2">
+            <div class="bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm">
+                <p id="hist-total" class="text-xl font-black text-accent">0</p>
+                <p class="text-[10px] text-textMuted font-bold">Total Sesi</p>
+            </div>
+            <div class="bg-base border border-borderSubtle rounded-xl p-3 text-center shadow-sm">
+                <p id="hist-avg" class="text-xl font-black text-success">0%</p>
+                <p class="text-[10px] text-textMuted font-bold">Rata-rata Benar</p>
+            </div>
+        </div>
+
+        <div id="history-list" class="space-y-2.5">
+            <!-- Injected by JS -->
+        </div>
+
+        <div id="history-empty" class="hidden flex flex-col items-center justify-center py-12 text-center">
+            <div class="text-5xl mb-3 opacity-40">📭</div>
+            <h3 class="font-bold text-base text-textMain mb-1">Belum ada riwayat</h3>
+            <p class="text-sm text-textMuted">Mulai sesi flashcard pertamamu!</p>
+        </div>
+
+        <button onclick="hideHistory()" class="w-full py-3 bg-accent hover:bg-accentHover text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-md mt-4">
+            <i class="ph-bold ph-cards text-lg"></i> Mulai Belajar
+        </button>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-borderSubtle flex justify-around items-center h-16 pb-safe z-50 shadow-nav">
+        <a href="../dashboard/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-house text-xl"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <a href="../chat/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-chat-teardrop-text text-xl"></i>
+            <span class="text-[10px] font-medium">Live</span>
+        </a>
+        <a href="../jadwal/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-calendar-blank text-xl"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </a>
+        <a href="../vault/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5 relative">
+            <i class="ph-bold ph-folder-notch text-xl"></i>
+            <span class="text-[10px] font-medium">Vault</span>
+        </a>
+        <a href="../profile/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-user text-xl"></i>
+            <span class="text-[10px] font-medium">Profil</span>
+        </a>
+    </nav>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <script src="../js/command-palette.js"></script>
+
+    <script>
+    // ================================================================
+    //  FLASHCARD DATA
+    // ================================================================
+    const DECKS = {
+        'biologi-sel': {
+            name: 'Sel & Organel', subject: 'Biologi', emoji: '🧬',
+            cards: [
+                { q: 'Apa fungsi utama mitokondria?', a: 'Menghasilkan energi (ATP) melalui respirasi seluler', options: ['Fotosintesis','Menghasilkan energi (ATP)','Sintesis protein','Penyimpanan air'], correct: 1 },
+                { q: 'Organel yang bertanggung jawab untuk sintesis protein adalah...', a: 'Ribosom', options: ['Lisosom','Ribosom','Vakuola','Badan Golgi'], correct: 1 },
+                { q: 'Apa perbedaan utama sel hewan dan sel tumbuhan?', a: 'Sel tumbuhan punya dinding sel dan kloroplas, sel hewan tidak', options: ['Sel hewan lebih besar','Sel tumbuhan punya dinding sel & kloroplas','Sel hewan punya vakuola','Tidak ada perbedaan'], correct: 1 },
+                { q: 'Fungsi retikulum endoplasma kasar (REK) adalah...', a: 'Sintesis protein karena ditempeli ribosom', options: ['Sintesis lipid','Sintesis protein','Pencernaan sel','Pembelahan sel'], correct: 1 },
+                { q: 'Vakuola pada sel tumbuhan berfungsi untuk...', a: 'Menyimpan air, nutrisi, dan menjaga tekanan turgor', options: ['Respirasi','Fotosintesis','Menyimpan air & menjaga turgor','Pembelahan sel'], correct: 2 },
+                { q: 'Badan Golgi berfungsi sebagai...', a: 'Pusat pengemasan dan distribusi protein', options: ['Penghasil energi','Pusat pengemasan protein','Tempat fotosintesis','Pencernaan sel'], correct: 1 },
+                { q: 'Membran sel tersusun atas...', a: 'Lapisan ganda fosfolipid (lipid bilayer)', options: ['Selulosa','Protein murni','Fosfolipid bilayer','Karbohidrat'], correct: 2 },
+                { q: 'Lisosom berperan dalam proses...', a: 'Pencernaan intraseluler (memecah zat)', options: ['Fotosintesis','Pencernaan intraseluler','Sintesis protein','Penyimpanan energi'], correct: 1 },
+            ]
+        },
+        'fisika-gaya': {
+            name: 'Gaya & Gerak', subject: 'Fisika', emoji: '⚡',
+            cards: [
+                { q: 'Hukum I Newton menyatakan...', a: 'Benda cenderung mempertahankan keadaannya (inersia)', options: ['F = m × a','Aksi = Reaksi','Benda mempertahankan keadaan (inersia)','E = mc²'], correct: 2 },
+                { q: 'Rumus gaya menurut Hukum II Newton adalah...', a: 'F = m × a (gaya = massa × percepatan)', options: ['F = m × v','F = m × a','F = m × g','F = m / a'], correct: 1 },
+                { q: 'Satuan gaya dalam SI adalah...', a: 'Newton (N)', options: ['Joule','Watt','Newton','Pascal'], correct: 2 },
+                { q: 'Gaya gesek kinetik bergantung pada...', a: 'Koefisien gesek dan gaya normal', options: ['Kecepatan benda','Koefisien gesek & gaya normal','Luas permukaan','Bentuk benda'], correct: 1 },
+                { q: 'Benda bermassa 5 kg jatuh bebas. Berapakah gaya beratnya? (g=10)', a: '50 Newton', options: ['5 N','10 N','50 N','500 N'], correct: 2 },
+                { q: 'Hukum III Newton berbunyi...', a: 'Setiap aksi ada reaksi yang sama besar dan berlawanan arah', options: ['Benda diam tetap diam','F = m × a','Aksi = Reaksi berlawanan arah','Energi kekal'], correct: 2 },
+            ]
+        },
+        'mtk-turunan': {
+            name: 'Turunan Fungsi', subject: 'Matematika', emoji: '📐',
+            cards: [
+                { q: 'Turunan dari f(x) = x³ adalah...', a: "f'(x) = 3x²", options: ['x²','3x²','3x³','2x³'], correct: 1 },
+                { q: 'Turunan dari f(x) = 5x² + 3x adalah...', a: "f'(x) = 10x + 3", options: ['10x + 3','5x + 3','10x² + 3','5x² + 3x'], correct: 0 },
+                { q: 'Jika f(x) = sin(x), maka f\'(x) = ...', a: 'cos(x)', options: ['cos(x)','-sin(x)','tan(x)','-cos(x)'], correct: 0 },
+                { q: 'Rumus turunan f(x) = xⁿ adalah...', a: "f'(x) = n·xⁿ⁻¹", options: ['n·xⁿ','n·xⁿ⁻¹','(n-1)·xⁿ','xⁿ⁻¹'], correct: 1 },
+                { q: 'Turunan dari konstanta c adalah...', a: '0 (nol)', options: ['1','c','0','c²'], correct: 2 },
+                { q: 'Gradien garis singgung kurva di titik x₀ sama dengan...', a: "Nilai f'(x₀)", options: ['f(x₀)',"f'(x₀)",'f(0)','x₀'], correct: 1 },
+            ]
+        },
+        'bind-teks': {
+            name: 'Jenis Teks', subject: 'B. Indonesia', emoji: '📝',
+            cards: [
+                { q: 'Teks yang berisi langkah-langkah melakukan sesuatu disebut...', a: 'Teks Prosedur', options: ['Teks Eksplanasi','Teks Deskripsi','Teks Prosedur','Teks Narasi'], correct: 2 },
+                { q: 'Teks yang menjelaskan proses terjadinya suatu fenomena disebut...', a: 'Teks Eksplanasi', options: ['Teks Prosedur','Teks Eksplanasi','Teks Eksposisi','Teks Argumentasi'], correct: 1 },
+                { q: 'Ciri utama teks deskripsi adalah...', a: 'Menggambarkan objek secara detail menggunakan panca indra', options: ['Berisi argumen','Menggambarkan objek detail','Berisi langkah-langkah','Berisi dialog'], correct: 1 },
+                { q: 'Teks yang berisi pendapat/argumen disertai fakta disebut...', a: 'Teks Argumentasi / Eksposisi', options: ['Teks Narasi','Teks Deskripsi','Teks Argumentasi','Teks Prosedur'], correct: 2 },
+                { q: 'Struktur teks prosedur terdiri dari...', a: 'Tujuan → Bahan/Alat → Langkah-langkah', options: ['Orientasi → Komplikasi → Resolusi','Tujuan → Bahan → Langkah','Tesis → Argumen → Simpulan','Deskripsi → Identifikasi'], correct: 1 },
+                { q: 'Teks yang menceritakan rangkaian peristiwa disebut...', a: 'Teks Narasi', options: ['Teks Narasi','Teks Deskripsi','Teks Eksposisi','Teks Prosedur'], correct: 0 },
+            ]
+        }
+    };
+
+    // ================================================================
+    //  STATE
+    // ================================================================
+    let selectedTopic = 'biologi-sel';
+    let selectedMode = 'swipe';
+    let currentDeck = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let bestStreak = 0;
+    let currentStreak = 0;
+    let sessionStartTime = null;
+
+    // Swipe
+    let isDragging = false;
+    let startX = 0, startY = 0, currentX = 0;
+    let activeCard = null;
+
+    // ================================================================
+    //  TOPIC & MODE SELECTION
+    // ================================================================
+    function selectTopic(btn) {
+        document.querySelectorAll('.topic-btn').forEach(b => {
+            b.classList.remove('border-accent');
+            b.classList.add('border-transparent');
+        });
+        btn.classList.remove('border-transparent');
+        btn.classList.add('border-accent');
+        selectedTopic = btn.dataset.topic;
+    }
+
+    function selectMode(btn) {
+        document.querySelectorAll('.mode-btn').forEach(b => {
+            b.className = b.className.replace('bg-accent text-white border-accent shadow-md', 'bg-base text-textMain border-transparent shadow-sm');
+        });
+        btn.classList.remove('bg-base','text-textMain','border-transparent','shadow-sm');
+        btn.classList.add('bg-accent','text-white','border-accent','shadow-md');
+        selectedMode = btn.dataset.mode;
+    }
+
+    // ================================================================
+    //  SESSION MANAGEMENT
+    // ================================================================
+    function startSession() {
+        const deck = DECKS[selectedTopic];
+        if (!deck) return;
+        currentDeck = shuffleArray([...deck.cards]);
+        currentIndex = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        bestStreak = 0;
+        currentStreak = 0;
+        sessionStartTime = Date.now();
+
+        hideAllScreens();
+        if (selectedMode === 'swipe') {
+            document.getElementById('screen-swipe').classList.remove('hidden');
+            renderSwipeCards();
+        } else {
+            document.getElementById('screen-mcq').classList.remove('hidden');
+            renderMCQ();
+        }
+    }
+
+    function exitSession() {
+        hideAllScreens();
+        document.getElementById('screen-picker').classList.remove('hidden');
+    }
+
+    function retrySession() { startSession(); }
+
+    function backToPicker() {
+        hideAllScreens();
+        document.getElementById('screen-picker').classList.remove('hidden');
+    }
+
+    function finishSession() {
+        const deck = DECKS[selectedTopic];
+        const total = currentDeck.length;
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        const xp = correctCount * 10 + bestStreak * 5;
+
+        // Save to history
+        saveHistory({
+            topic: selectedTopic,
+            topicName: deck.name,
+            subject: deck.subject,
+            emoji: deck.emoji,
+            mode: selectedMode,
+            correct: correctCount,
+            wrong: wrongCount,
+            total: total,
+            percent: pct,
+            streak: bestStreak,
+            xp: xp,
+            date: new Date().toISOString()
+        });
+
+        // Show results
+        hideAllScreens();
+        document.getElementById('screen-results').classList.remove('hidden');
+
+        // Animate results
+        const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📖';
+        const title = pct >= 80 ? 'Luar Biasa!' : pct >= 50 ? 'Bagus!' : 'Terus Berlatih!';
+        const sub = pct >= 80 ? 'Kamu menguasai topik ini!' : pct >= 50 ? 'Hampir sempurna, coba lagi!' : 'Ulangi lagi untuk hasil lebih baik';
+
+        document.getElementById('result-emoji').textContent = emoji;
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-subtitle').textContent = sub;
+        document.getElementById('result-correct').textContent = correctCount;
+        document.getElementById('result-wrong').textContent = wrongCount;
+        document.getElementById('result-streak').textContent = bestStreak;
+        document.getElementById('result-xp-val').textContent = xp;
+
+        // Animate ring
+        setTimeout(() => {
+            const ring = document.getElementById('result-ring');
+            const circumference = 326.73;
+            ring.style.strokeDashoffset = circumference - (circumference * pct / 100);
+            document.getElementById('result-percent').textContent = pct + '%';
+        }, 100);
+
+        // Confetti if good score
+        if (pct >= 60) spawnConfetti();
+    }
+
+    // ================================================================
+    //  SWIPE MODE
+    // ================================================================
+    function renderSwipeCards() {
+        const area = document.getElementById('swipe-card-area');
+        area.innerHTML = '';
+        updateSwipeProgress();
+
+        // Render remaining cards (max 3 stacked)
+        const remaining = currentDeck.length - currentIndex;
+        const stackCount = Math.min(remaining, 3);
+
+        for (let i = stackCount - 1; i >= 0; i--) {
+            const idx = currentIndex + i;
+            if (idx >= currentDeck.length) continue;
+            const card = currentDeck[idx];
+            const isTop = i === 0;
+            const scale = 1 - i * 0.04;
+            const yOffset = i * 8;
+
+            const el = document.createElement('div');
+            el.className = 'flash-card rounded-3xl shadow-lg';
+            el.style.transform = `scale(${scale}) translateY(${yOffset}px)`;
+            el.style.zIndex = 10 - i;
+            if (!isTop) el.style.pointerEvents = 'none';
+
+            el.innerHTML = `
+                <div class="flip-inner" id="flip-${idx}">
+                    <div class="flip-front bg-base border-2 border-borderStrong flex flex-col items-center justify-center p-8 text-center">
+                        <span class="swipe-label correct" id="label-correct-${idx}"><i class="ph-bold ph-check"></i> HAFAL</span>
+                        <span class="swipe-label wrong" id="label-wrong-${idx}"><i class="ph-bold ph-x"></i> BELUM</span>
+                        <div class="text-4xl mb-4">${DECKS[selectedTopic].emoji}</div>
+                        <p class="text-base font-bold text-textMain leading-relaxed">${card.q}</p>
+                        <p class="text-[10px] text-textMuted mt-4 flex items-center gap-1"><i class="ph-bold ph-arrows-counter-clockwise"></i> Tap untuk lihat jawaban</p>
+                    </div>
+                    <div class="flip-back bg-accent border-2 border-accent flex flex-col items-center justify-center p-8 text-center">
+                        <div class="text-3xl mb-3">✨</div>
+                        <p class="text-xs font-bold text-white/70 uppercase tracking-wider mb-2">Jawaban</p>
+                        <p class="text-base font-bold text-white leading-relaxed">${card.a}</p>
+                    </div>
+                </div>
+            `;
+
+            if (isTop) {
+                el.addEventListener('mousedown', onDragStart);
+                el.addEventListener('touchstart', onDragStart, { passive: false });
+                el.addEventListener('click', (e) => {
+                    if (Math.abs(currentX) < 5) flipCurrentCard();
+                });
+            }
+
+            area.appendChild(el);
+        }
+    }
+
+    function flipCurrentCard() {
+        const flipEl = document.getElementById(`flip-${currentIndex}`);
+        if (flipEl) flipEl.classList.toggle('flipped');
+    }
+
+    function updateSwipeProgress() {
+        const total = currentDeck.length;
+        const pct = total > 0 ? ((currentIndex) / total * 100) : 0;
+        document.getElementById('swipe-progress').style.width = pct + '%';
+        document.getElementById('swipe-counter').textContent = `${currentIndex}/${total}`;
+    }
+
+    function swipeAction(result) {
+        const area = document.getElementById('swipe-card-area');
+        const topCard = area.querySelector('.flash-card:last-child');
+        if (!topCard) return;
+
+        if (result === 'correct') {
+            correctCount++;
+            currentStreak++;
+            bestStreak = Math.max(bestStreak, currentStreak);
+            topCard.classList.add('swipe-right');
+            spawnMiniConfetti(topCard);
+        } else {
+            wrongCount++;
+            currentStreak = 0;
+            topCard.classList.add('swipe-left');
+        }
+
+        currentIndex++;
+        setTimeout(() => {
+            if (currentIndex >= currentDeck.length) {
+                finishSession();
+            } else {
+                renderSwipeCards();
+            }
+        }, 400);
+    }
+
+    // ---- Drag/Swipe Handling ----
+    function onDragStart(e) {
+        e.preventDefault();
+        const area = document.getElementById('swipe-card-area');
+        activeCard = area.querySelector('.flash-card:last-child');
+        if (!activeCard) return;
+
+        isDragging = true;
+        activeCard.classList.add('dragging');
+        const point = e.touches ? e.touches[0] : e;
+        startX = point.clientX;
+        startY = point.clientY;
+        currentX = 0;
+
+        document.addEventListener('mousemove', onDragMove);
+        document.addEventListener('mouseup', onDragEnd);
+        document.addEventListener('touchmove', onDragMove, { passive: false });
+        document.addEventListener('touchend', onDragEnd);
+    }
+
+    function onDragMove(e) {
+        if (!isDragging || !activeCard) return;
+        e.preventDefault();
+        const point = e.touches ? e.touches[0] : e;
+        currentX = point.clientX - startX;
+        const rotation = currentX * 0.08;
+        activeCard.style.transform = `translateX(${currentX}px) rotate(${rotation}deg)`;
+
+        // Show/hide labels
+        const correctLabel = activeCard.querySelector('[id^="label-correct"]');
+        const wrongLabel = activeCard.querySelector('[id^="label-wrong"]');
+        if (correctLabel) correctLabel.style.opacity = Math.min(currentX / 80, 1);
+        if (wrongLabel) wrongLabel.style.opacity = Math.min(-currentX / 80, 1);
+    }
+
+    function onDragEnd() {
+        if (!isDragging || !activeCard) return;
+        isDragging = false;
+        activeCard.classList.remove('dragging');
+
+        document.removeEventListener('mousemove', onDragMove);
+        document.removeEventListener('mouseup', onDragEnd);
+        document.removeEventListener('touchmove', onDragMove);
+        document.removeEventListener('touchend', onDragEnd);
+
+        const threshold = 80;
+        if (currentX > threshold) {
+            swipeAction('correct');
+        } else if (currentX < -threshold) {
+            swipeAction('wrong');
+        } else {
+            // Snap back
+            activeCard.style.transition = 'transform 0.3s ease';
+            activeCard.style.transform = 'translateX(0) rotate(0)';
+            const correctLabel = activeCard.querySelector('[id^="label-correct"]');
+            const wrongLabel = activeCard.querySelector('[id^="label-wrong"]');
+            if (correctLabel) correctLabel.style.opacity = 0;
+            if (wrongLabel) wrongLabel.style.opacity = 0;
+            setTimeout(() => { if (activeCard) activeCard.style.transition = ''; }, 300);
+        }
+        activeCard = null;
+    }
+
+    // ================================================================
+    //  MCQ MODE
+    // ================================================================
+    function renderMCQ() {
+        const card = currentDeck[currentIndex];
+        const deck = DECKS[selectedTopic];
+        if (!card) return;
+
+        document.getElementById('mcq-topic-badge').textContent = deck.subject.toUpperCase();
+        document.getElementById('mcq-diff-badge').textContent = `KARTU ${currentIndex + 1}`;
+        document.getElementById('mcq-question').textContent = card.q;
+        document.getElementById('mcq-next-btn').classList.add('hidden');
+
+        const optionsEl = document.getElementById('mcq-options');
+        const letters = ['A','B','C','D'];
+        optionsEl.innerHTML = card.options.map((opt, i) => `
+            <button class="mcq-option w-full flex items-center gap-3 p-4 rounded-xl border-2 border-borderSubtle bg-base text-left hover:border-accent hover:bg-surfaceHover shadow-sm" onclick="checkMCQ(${i}, ${card.correct}, this)">
+                <span class="w-8 h-8 rounded-lg bg-surfaceHover text-textMuted font-bold text-sm flex items-center justify-center flex-shrink-0 border border-borderSubtle">${letters[i]}</span>
+                <span class="text-sm font-medium text-textMain">${opt}</span>
+            </button>
+        `).join('');
+
+        updateMCQProgress();
+    }
+
+    function checkMCQ(selected, correct, btn) {
+        const options = document.querySelectorAll('.mcq-option');
+        options.forEach(o => o.disabled = true);
+
+        if (selected === correct) {
+            correctCount++;
+            currentStreak++;
+            bestStreak = Math.max(bestStreak, currentStreak);
+            btn.classList.add('correct-answer');
+            spawnMiniConfetti(btn);
+        } else {
+            wrongCount++;
+            currentStreak = 0;
+            btn.classList.add('wrong-answer');
+            btn.classList.add('shake-it');
+            // Highlight correct
+            options[correct].classList.add('correct-answer');
+        }
+
+        document.getElementById('mcq-next-btn').classList.remove('hidden');
+    }
+
+    function nextMCQ() {
+        currentIndex++;
+        if (currentIndex >= currentDeck.length) {
+            finishSession();
+        } else {
+            const card = document.getElementById('mcq-card');
+            card.style.animation = 'none';
+            card.offsetHeight; // trigger reflow
+            card.style.animation = '';
+            card.classList.add('bounce-in');
+            setTimeout(() => card.classList.remove('bounce-in'), 500);
+            renderMCQ();
+        }
+    }
+
+    function updateMCQProgress() {
+        const total = currentDeck.length;
+        const pct = total > 0 ? ((currentIndex) / total * 100) : 0;
+        document.getElementById('mcq-progress').style.width = pct + '%';
+        document.getElementById('mcq-counter').textContent = `${currentIndex + 1}/${total}`;
+    }
+
+    // ================================================================
+    //  HISTORY (localStorage)
+    // ================================================================
+    const STORAGE_KEY = 'lms_flashcard_history';
+
+    function getHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+        catch { return []; }
+    }
+
+    function saveHistory(entry) {
+        const hist = getHistory();
+        hist.unshift(entry);
+        if (hist.length > 30) hist.length = 30; // keep 30 max
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hist));
+    }
+
+    function showHistory() {
+        hideAllScreens();
+        document.getElementById('screen-history').classList.remove('hidden');
+        renderHistory();
+    }
+
+    function hideHistory() {
+        hideAllScreens();
+        document.getElementById('screen-picker').classList.remove('hidden');
+        renderRecentHistory();
+    }
+
+    function renderHistory() {
+        const hist = getHistory();
+        const listEl = document.getElementById('history-list');
+        const emptyEl = document.getElementById('history-empty');
+
+        if (hist.length === 0) {
+            listEl.innerHTML = '';
+            emptyEl.classList.remove('hidden');
+            document.getElementById('hist-total').textContent = '0';
+            document.getElementById('hist-avg').textContent = '0%';
+            return;
+        }
+
+        emptyEl.classList.add('hidden');
+        document.getElementById('hist-total').textContent = hist.length;
+        const avgPct = Math.round(hist.reduce((s, h) => s + h.percent, 0) / hist.length);
+        document.getElementById('hist-avg').textContent = avgPct + '%';
+
+        listEl.innerHTML = hist.map((h, i) => {
+            const d = new Date(h.date);
+            const dateStr = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const modeIcon = h.mode === 'swipe' ? '👆' : '🅰️';
+            const pctColor = h.percent >= 80 ? 'text-success' : h.percent >= 50 ? 'text-warning' : 'text-danger';
+            return `
+                <div class="flex items-center gap-3 p-3 rounded-xl border border-borderSubtle bg-base shadow-sm">
+                    <div class="text-2xl flex-shrink-0">${h.emoji}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-textMain truncate">${h.topicName} <span class="text-textMuted font-medium">${modeIcon}</span></p>
+                        <p class="text-[10px] text-textMuted">${dateStr}, ${timeStr} • ${h.correct}/${h.total} benar</p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <p class="text-sm font-black ${pctColor}">${h.percent}%</p>
+                        <p class="text-[10px] text-goldText font-bold">+${h.xp} XP</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderRecentHistory() {
+        const hist = getHistory().slice(0, 3);
+        const section = document.getElementById('recent-history');
+        const list = document.getElementById('recent-history-list');
+        if (hist.length === 0) {
+            section.classList.add('hidden');
+            return;
+        }
+        section.classList.remove('hidden');
+        list.innerHTML = hist.map(h => {
+            const pctColor = h.percent >= 80 ? 'text-success' : h.percent >= 50 ? 'text-warning' : 'text-danger';
+            return `
+                <div class="flex items-center gap-3 p-2.5 rounded-lg border border-borderSubtle bg-base shadow-sm">
+                    <div class="text-xl">${h.emoji}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-textMain truncate">${h.topicName}</p>
+                        <p class="text-[10px] text-textMuted">${h.correct}/${h.total} benar</p>
+                    </div>
+                    <span class="text-xs font-black ${pctColor}">${h.percent}%</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ================================================================
+    //  CONFETTI & EFFECTS
+    // ================================================================
+    function spawnConfetti() {
+        const colors = ['#6b4d96','#9333ea','#f59e0b','#2e8c68','#d94b4b','#3b82f6','#ec4899'];
+        for (let i = 0; i < 40; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDelay = Math.random() * 0.5 + 's';
+            piece.style.animationDuration = (1 + Math.random()) + 's';
+            piece.style.width = (6 + Math.random() * 8) + 'px';
+            piece.style.height = (6 + Math.random() * 8) + 'px';
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 2500);
+        }
+    }
+
+    function spawnMiniConfetti(el) {
+        const rect = el.getBoundingClientRect();
+        const colors = ['#6b4d96','#2e8c68','#f59e0b'];
+        for (let i = 0; i < 8; i++) {
+            const p = document.createElement('div');
+            p.className = 'confetti-piece';
+            p.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 60) + 'px';
+            p.style.top = (rect.top + 10) + 'px';
+            p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            p.style.animationDuration = (0.6 + Math.random() * 0.6) + 's';
+            p.style.width = '6px';
+            p.style.height = '6px';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1500);
+        }
+    }
+
+    // ================================================================
+    //  UTILITIES
+    // ================================================================
+    function hideAllScreens() {
+        ['screen-picker','screen-swipe','screen-mcq','screen-results','screen-history'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Init: show recent history on load
+    document.addEventListener('DOMContentLoaded', renderRecentHistory);
+    </script>
+</body>
+</html>

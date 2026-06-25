@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - LMS Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Configs -->
+    <script src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+<body class="bg-surface text-textMain h-screen overflow-y-auto font-sans antialiased pb-20">
+
+    <!-- Header -->
+    <header class="h-16 px-4 border-b border-borderSubtle flex items-center justify-between sticky top-0 bg-surface/90 backdrop-blur-md z-10">
+        <h1 class="text-lg font-bold">The Vault</h1>
+        <button onclick="toggleFilterPanel()" class="w-9 h-9 rounded-full bg-base border border-borderSubtle flex items-center justify-center text-textMuted hover:text-accent transition">
+            <i class="ph-bold ph-funnel"></i>
+        </button>
+    </header>
+
+    <main class="p-4 space-y-6">
+        <!-- Search bar -->
+        <div class="relative flex items-center">
+            <i class="ph-bold ph-magnifying-glass absolute left-4 text-textMuted text-lg"></i>
+            <input id="search-input" type="text" placeholder="Cari materi, file, tugas..." class="w-full bg-base border border-borderSubtle text-sm rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-accent shadow-sm transition" oninput="filterContent()">
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button class="filter-chip active flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-accent text-white border-accent" onclick="setFilter('semua', this)">Semua</button>
+            <button class="filter-chip flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-base text-textMuted border-borderStrong hover:border-accent hover:text-accent" onclick="setFilter('tugas', this)">
+                <i class="ph-bold ph-clipboard-text mr-1"></i>Tugas Aktif
+            </button>
+            <button class="filter-chip flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-base text-textMuted border-borderStrong hover:border-accent hover:text-accent" onclick="setFilter('selesai', this)">
+                <i class="ph-bold ph-check-circle mr-1"></i>Selesai
+            </button>
+            <button class="filter-chip flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-base text-textMuted border-borderStrong hover:border-accent hover:text-accent" onclick="setFilter('materi', this)">
+                <i class="ph-bold ph-file-text mr-1"></i>Materi Baru
+            </button>
+        </div>
+
+        <!-- MATA PELAJARAN (Grid Card) -->
+        <div id="section-mapel">
+            <div class="flex justify-between items-end mb-3 mt-1">
+                <h3 class="font-bold text-base text-textMain">Ruang Mata Pelajaran</h3>
+            </div>
+            
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="mapel-grid">
+                <!-- Card 1 -->
+                <div class="mapel-card bg-base border border-borderStrong hover:border-accent hover:shadow-md cursor-pointer transition-all rounded-2xl p-4 group card-lift" data-mapel="biologi" onclick="openMapelDetail('biologi')">
+                    <div class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-fill ph-microscope"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMain mb-1">Biologi Lintas Minat</h4>
+                    <p class="text-[10px] text-textMuted font-medium">12 Materi • 1 Tugas</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="mapel-card bg-base border border-borderStrong hover:border-accent hover:shadow-md cursor-pointer transition-all rounded-2xl p-4 group card-lift" data-mapel="matematika" onclick="openMapelDetail('matematika')">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-fill ph-function"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMain mb-1">Matematika Wajib</h4>
+                    <p class="text-[10px] text-textMuted font-medium">8 Materi • 0 Tugas</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="mapel-card bg-base border border-borderStrong hover:border-accent hover:shadow-md cursor-pointer transition-all rounded-2xl p-4 group card-lift" data-mapel="bahasa-indonesia" onclick="openMapelDetail('bahasa-indonesia')">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-fill ph-book-open"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMain mb-1">Bahasa Indonesia</h4>
+                    <p class="text-[10px] text-textMuted font-medium">15 Materi • 2 Tugas</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="mapel-card bg-base border border-borderStrong hover:border-accent hover:shadow-md cursor-pointer transition-all rounded-2xl p-4 group card-lift" data-mapel="fisika" onclick="openMapelDetail('fisika')">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-fill ph-atom"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMain mb-1">Fisika Khusus</h4>
+                    <p class="text-[10px] text-textMuted font-medium">6 Materi • 1 Tugas</p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="mapel-card bg-base border border-borderStrong hover:border-accent hover:shadow-md cursor-pointer transition-all rounded-2xl p-4 group card-lift" data-mapel="bahasa-inggris" onclick="openMapelDetail('bahasa-inggris')">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                        <i class="ph-fill ph-translate"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMain mb-1">Bahasa Inggris</h4>
+                    <p class="text-[10px] text-textMuted font-medium">10 Materi • 0 Tugas</p>
+                </div>
+
+                <!-- Card 6 (Locked) -->
+                <div class="mapel-card bg-base border border-borderStrong cursor-default transition-all rounded-2xl p-4 group relative overflow-hidden opacity-60" data-mapel="seni-budaya">
+                    <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmIj48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDExTDExIDB6TTAgM0wzIDB6TTEwIDFMMTEgMHpNMCAxOUwxOSAwek0xOCAyM0wyMyAxOHpNOCAyM0wyMyA4eiIgZmlsbD0iIzAwMCI+PC9wYXRoPgo8L3N2Zz4=')]"></div>
+                    <div class="w-10 h-10 rounded-xl bg-gray-200 text-textMuted flex items-center justify-center text-xl mb-3 relative z-10">
+                        <i class="ph-fill ph-palette"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-textMuted mb-1 relative z-10">Seni Budaya</h4>
+                    <p class="text-[10px] text-textMuted font-medium relative z-10"><i class="ph-bold ph-lock-key"></i> Belum mulai</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AKTIVITAS TERBARU -->
+        <div id="section-aktivitas">
+            <h3 class="font-bold text-base text-textMain mb-3 mt-2">Aktivitas & File Terbaru</h3>
+            <div class="space-y-3" id="activity-list">
+                <!-- Upload Materi Terbaru -->
+                <div class="activity-item flex items-start gap-3 p-3 rounded-xl border border-borderSubtle hover:bg-surfaceHover transition shadow-sm cursor-pointer bg-base card-lift" data-type="materi" data-search="metabolisme sel biologi pdf">
+                    <div class="w-10 h-10 rounded-lg bg-red-100 text-red-500 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="ph-fill ph-file-pdf"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-textMain mb-0.5">Bab 3: Metabolisme Sel.pdf</p>
+                        <p class="text-[10px] text-textMuted"><span class="bg-accentLight text-accent px-1.5 py-0.5 rounded font-bold mr-1">Biologi</span> Diunggah hari ini</p>
+                    </div>
+                    <button class="text-textMuted hover:text-accent p-1"><i class="ph-bold ph-download-simple text-lg"></i></button>
+                </div>
+
+                <!-- Tugas Selesai -->
+                <div class="activity-item flex items-start gap-3 p-3 rounded-xl border border-borderSubtle hover:bg-surfaceHover transition shadow-sm cursor-pointer bg-base card-lift" data-type="selesai" data-search="titrasi asam basa tugas selesai kimia">
+                    <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="ph-fill ph-check-circle"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-textMain mb-0.5">Laporan Titrasi Asam Basa</p>
+                        <p class="text-[10px] text-textMuted"><span class="bg-green-100 text-green-600 px-1.5 py-0.5 rounded font-bold mr-1">Tugas Selesai</span> Nilai: <span class="font-bold">90/100</span></p>
+                    </div>
+                    <button class="text-textMuted hover:text-accent p-1"><i class="ph-bold ph-caret-right text-lg"></i></button>
+                </div>
+
+                <!-- Upload Gambar Terbaru -->
+                <div class="activity-item flex items-start gap-3 p-3 rounded-xl border border-borderSubtle hover:bg-surfaceHover transition shadow-sm cursor-pointer bg-base card-lift" data-type="materi" data-search="vakuola struktur biologi gambar png">
+                    <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-500 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="ph-fill ph-image"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-textMain mb-0.5">Diagram Struktur Vakuola.png</p>
+                        <p class="text-[10px] text-textMuted"><span class="bg-accentLight text-accent px-1.5 py-0.5 rounded font-bold mr-1">Biologi</span> Diunggah 10 Mei</p>
+                    </div>
+                    <button class="text-textMuted hover:text-accent p-1"><i class="ph-bold ph-download-simple text-lg"></i></button>
+                </div>
+
+                <!-- Tugas Aktif -->
+                <div class="activity-item flex items-start gap-3 p-3 rounded-xl border border-warning/30 hover:bg-warningLight/20 transition shadow-sm cursor-pointer bg-warningLight/10 card-lift" data-type="tugas" data-search="sketsa sel tumbuhan biologi tugas aktif">
+                    <div class="w-10 h-10 rounded-lg bg-warningLight text-warning flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="ph-fill ph-clock-countdown"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-textMain mb-0.5">Sketsa Sel Tumbuhan</p>
+                        <p class="text-[10px] text-textMuted"><span class="bg-warningLight text-warning px-1.5 py-0.5 rounded font-bold mr-1">Due: 12:00</span> Belum dikumpulkan</p>
+                    </div>
+                    <button class="text-warning hover:text-accent p-1"><i class="ph-bold ph-arrow-up-right text-lg"></i></button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 text-center">
+            <i class="ph-fill ph-magnifying-glass text-5xl text-borderStrong mb-3"></i>
+            <h3 class="font-bold text-base text-textMain mb-1">Tidak ditemukan</h3>
+            <p class="text-sm text-textMuted max-w-xs">Coba ubah kata kunci pencarian atau filter yang digunakan.</p>
+        </div>
+    </main>
+
+    <!-- MAPEL DETAIL MODAL -->
+    <div id="mapel-modal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center">
+        <div class="absolute inset-0 modal-backdrop" onclick="closeMapelDetail()"></div>
+        <div class="relative w-full sm:w-[90%] sm:max-w-md bg-surface border border-borderSubtle rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[80vh] overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div id="modal-icon" class="w-10 h-10 rounded-xl bg-accentLight text-accent flex items-center justify-center text-xl"></div>
+                    <div>
+                        <h3 id="modal-title" class="font-bold text-base text-textMain">Biologi Lintas Minat</h3>
+                        <p id="modal-subtitle" class="text-[10px] text-textMuted font-medium">12 Materi • 1 Tugas</p>
+                    </div>
+                </div>
+                <button onclick="closeMapelDetail()" class="w-8 h-8 rounded-full hover:bg-base flex items-center justify-center text-textMuted"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+
+            <div class="space-y-2" id="modal-content">
+                <!-- Content gets injected by JS -->
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-borderSubtle">
+                <a href="../chat/index.html" class="w-full py-2.5 bg-accent hover:bg-accentHover text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph-bold ph-chat-teardrop-text text-base"></i> Buka Live Chat Kelas
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-borderSubtle flex justify-around items-center h-16 pb-safe z-50 shadow-nav">
+        <a href="../dashboard/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-house text-xl"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <a href="../chat/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-chat-teardrop-text text-xl"></i>
+            <span class="text-[10px] font-medium">Live</span>
+        </a>
+        <a href="../jadwal/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-calendar-blank text-xl"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </a>
+        <a href="../vault/index.html" class="flex flex-col items-center justify-center gap-1 text-accent w-1/5 relative">
+            <div class="absolute top-0 right-3 w-2 h-2 bg-danger rounded-full border border-surface"></div>
+            <div class="px-4 py-1 bg-accentLight rounded-full transition"><i class="ph-fill ph-folder-notch text-xl"></i></div>
+            <span class="text-[10px] font-bold">Vault</span>
+        </a>
+        <a href="../profile/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-user text-xl"></i>
+            <span class="text-[10px] font-medium">Profil</span>
+        </a>
+    </nav>
+
+    <script>
+        // ---- Search Filter ----
+        function filterContent() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const mapelCards = document.querySelectorAll('.mapel-card');
+            const activityItems = document.querySelectorAll('.activity-item');
+            const emptyState = document.getElementById('empty-state');
+            let anyVisible = false;
+
+            mapelCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const match = !query || text.includes(query);
+                card.style.display = match ? '' : 'none';
+                if (match) anyVisible = true;
+            });
+
+            activityItems.forEach(item => {
+                const text = (item.textContent + ' ' + (item.dataset.search || '')).toLowerCase();
+                const match = !query || text.includes(query);
+                item.style.display = match ? '' : 'none';
+                if (match) anyVisible = true;
+            });
+
+            emptyState.classList.toggle('hidden', anyVisible);
+        }
+
+        // ---- Filter Chips ----
+        let currentFilter = 'semua';
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            // Update chip styles
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.className = "filter-chip flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-base text-textMuted border-borderStrong hover:border-accent hover:text-accent";
+            });
+            btn.className = "filter-chip active flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition bg-accent text-white border-accent";
+
+            // Filter activity items
+            const activityItems = document.querySelectorAll('.activity-item');
+            const emptyState = document.getElementById('empty-state');
+            let anyVisible = false;
+
+            activityItems.forEach(item => {
+                if (filter === 'semua') {
+                    item.style.display = '';
+                    anyVisible = true;
+                } else {
+                    const match = item.dataset.type === filter;
+                    item.style.display = match ? '' : 'none';
+                    if (match) anyVisible = true;
+                }
+            });
+
+            // Show/hide mapel section based on filter
+            document.getElementById('section-mapel').style.display = (filter === 'semua' || filter === 'materi') ? '' : 'none';
+            if (filter === 'semua' || filter === 'materi') anyVisible = true;
+
+            emptyState.classList.toggle('hidden', anyVisible);
+        }
+
+        // ---- Mapel Detail Modal ----
+        const mapelData = {
+            'biologi': {
+                title: 'Biologi Lintas Minat',
+                subtitle: '12 Materi • 1 Tugas',
+                icon: '<i class="ph-fill ph-microscope"></i>',
+                iconBg: 'bg-accentLight text-accent',
+                items: [
+                    { type: 'materi', name: 'Bab 1: Sel & Organel', date: '2 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'materi', name: 'Bab 2: Jaringan Tumbuhan', date: '5 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'materi', name: 'Bab 3: Metabolisme Sel', date: 'Hari ini', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'materi', name: 'Diagram Struktur Vakuola', date: '10 Mei', icon: 'ph-image', iconColor: 'text-blue-500 bg-blue-100' },
+                    { type: 'tugas', name: 'Sketsa Sel Tumbuhan', date: 'Due: 12:00', icon: 'ph-clock-countdown', iconColor: 'text-warning bg-warningLight' },
+                ]
+            },
+            'matematika': {
+                title: 'Matematika Wajib',
+                subtitle: '8 Materi • 0 Tugas',
+                icon: '<i class="ph-fill ph-function"></i>',
+                iconBg: 'bg-blue-100 text-blue-600',
+                items: [
+                    { type: 'materi', name: 'Bab 1: Turunan Fungsi', date: '1 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'materi', name: 'Latihan Soal Turunan', date: '8 Mei', icon: 'ph-file-text', iconColor: 'text-blue-500 bg-blue-100' },
+                ]
+            },
+            'bahasa-indonesia': {
+                title: 'Bahasa Indonesia',
+                subtitle: '15 Materi • 2 Tugas',
+                icon: '<i class="ph-fill ph-book-open"></i>',
+                iconBg: 'bg-rose-100 text-rose-600',
+                items: [
+                    { type: 'materi', name: 'Teks Eksplanasi', date: '3 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'tugas', name: 'Menulis Teks Prosedur', date: 'Due: 15 Mei', icon: 'ph-clipboard-text', iconColor: 'text-warning bg-warningLight' },
+                ]
+            },
+            'fisika': {
+                title: 'Fisika Khusus',
+                subtitle: '6 Materi • 1 Tugas',
+                icon: '<i class="ph-fill ph-atom"></i>',
+                iconBg: 'bg-amber-100 text-amber-600',
+                items: [
+                    { type: 'materi', name: 'Bab 1: Kinematika', date: '2 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'tugas', name: 'Laporan Praktikum Gerak', date: 'Due: 20 Mei', icon: 'ph-clipboard-text', iconColor: 'text-warning bg-warningLight' },
+                ]
+            },
+            'bahasa-inggris': {
+                title: 'Bahasa Inggris',
+                subtitle: '10 Materi • 0 Tugas',
+                icon: '<i class="ph-fill ph-translate"></i>',
+                iconBg: 'bg-emerald-100 text-emerald-600',
+                items: [
+                    { type: 'materi', name: 'Chapter 1: Narrative Text', date: '1 Mei', icon: 'ph-file-pdf', iconColor: 'text-red-500 bg-red-100' },
+                    { type: 'materi', name: 'Vocabulary List Unit 3', date: '7 Mei', icon: 'ph-file-text', iconColor: 'text-blue-500 bg-blue-100' },
+                ]
+            }
+        };
+
+        function openMapelDetail(id) {
+            const data = mapelData[id];
+            if (!data) return;
+
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-subtitle').textContent = data.subtitle;
+            document.getElementById('modal-icon').className = `w-10 h-10 rounded-xl ${data.iconBg} flex items-center justify-center text-xl`;
+            document.getElementById('modal-icon').innerHTML = data.icon;
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = data.items.map(item => `
+                <div class="flex items-center gap-3 p-2.5 rounded-xl border border-borderSubtle hover:bg-surfaceHover transition cursor-pointer bg-base">
+                    <div class="w-9 h-9 rounded-lg ${item.iconColor} flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="ph-fill ${item.icon}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-textMain truncate">${item.name}</p>
+                        <p class="text-[10px] text-textMuted">${item.date}</p>
+                    </div>
+                    <i class="ph-bold ph-caret-right text-textMuted text-sm"></i>
+                </div>
+            `).join('');
+
+            document.getElementById('mapel-modal').classList.remove('hidden');
+        }
+
+        function closeMapelDetail() {
+            document.getElementById('mapel-modal').classList.add('hidden');
+        }
+
+        // ---- Filter Panel Toggle (header funnel button) ----
+        function toggleFilterPanel() {
+            // Scroll to filter chips & focus search
+            const searchInput = document.getElementById('search-input');
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => searchInput.focus(), 300);
+        }
+    </script>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <script src="../js/command-palette.js"></script>
+</body>
+</html>

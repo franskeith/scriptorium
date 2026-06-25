@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Workspace - Chat Layout</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Configs -->
+    <script src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        /* Mobile sidebar overlay */
+        .mobile-sidebar-overlay { display: none; }
+        .mobile-sidebar-overlay.active { display: flex; }
+    </style>
+</head>
+<body class="bg-base text-textMain h-screen overflow-hidden font-sans antialiased flex">
+
+    <!-- 1. SIDEBAR KIRI EXTREME (Daftar Matpel / Kelas - Ala Discord Servers) -->
+    <!-- Hidden di mobile, muncul di md -->
+    <nav class="w-16 bg-surface border-r border-borderSubtle hidden md:flex flex-col items-center py-4 space-y-4 z-20 flex-shrink-0">
+        <!-- Home / Dashboard -->
+        <button class="w-12 h-12 rounded-2xl bg-base hover:bg-accentLight text-textMain hover:text-accent hover:rounded-xl transition-all duration-200 flex items-center justify-center">
+            <i class="ph-fill ph-house text-2xl"></i>
+        </button>
+        <div class="w-8 h-px bg-borderSubtle"></div>
+        
+        <!-- Active Subject (Biologi) -->
+        <div class="relative group cursor-pointer" onclick="switchSubject('biologi', this)">
+            <div class="subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-10 bg-accent rounded-r-full transition-all duration-300"></div>
+            <button class="subject-icon w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center relative shadow-soft transition-all">
+                <i class="ph-fill ph-plant text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Inactive Subject (Matematika) -->
+        <div class="relative group cursor-pointer" onclick="switchSubject('matematika', this)">
+            <div class="subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-0 h-0 bg-accent rounded-r-full transition-all duration-300"></div>
+            <button class="subject-icon w-12 h-12 rounded-2xl bg-base hover:bg-accentLight text-textMuted hover:text-accent hover:rounded-xl transition-all duration-200 flex items-center justify-center relative shadow-none">
+                <i class="ph-fill ph-function text-2xl"></i>
+                <!-- Notification Badge -->
+                <div class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full border-2 border-surface flex items-center justify-center text-[8px] font-bold text-white">3</div>
+            </button>
+        </div>
+
+        <!-- Inactive Subject (Agama) -->
+        <div class="relative group cursor-pointer" onclick="switchSubject('agama', this)">
+            <div class="subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-0 h-0 bg-accent rounded-r-full transition-all duration-300"></div>
+            <button class="subject-icon w-12 h-12 rounded-2xl bg-base hover:bg-accentLight text-textMuted hover:text-accent hover:rounded-xl transition-all duration-200 flex items-center justify-center relative shadow-none">
+                <i class="ph-fill ph-hands-praying text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- Inactive Subject (Bahasa Indonesia) -->
+        <div class="relative group cursor-pointer" onclick="switchSubject('bahasa', this)">
+            <div class="subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-0 h-0 bg-accent rounded-r-full transition-all duration-300"></div>
+            <button class="subject-icon w-12 h-12 rounded-2xl bg-base hover:bg-accentLight text-textMuted hover:text-accent hover:rounded-xl transition-all duration-200 flex items-center justify-center shadow-none">
+                <i class="ph-fill ph-book-bookmark text-2xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2. SIDEBAR KEDUA (Navigasi Channel Kelas) -->
+    <aside class="w-64 bg-surfaceHover border-r border-borderSubtle hidden md:flex flex-col flex-shrink-0 z-10 transition-transform duration-300 relative">
+        <!-- Kelas Header -->
+        <div class="h-16 border-b border-borderSubtle flex items-center px-4 justify-between bg-surfaceHover cursor-pointer hover:bg-borderSubtle/30 transition">
+            <h2 id="channel-title" class="font-bold text-sm truncate">Biologi Lintas Minat</h2>
+            <i class="ph-bold ph-caret-down text-textMuted"></i>
+        </div>
+
+        <!-- Menu Channels -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-4">
+            <!-- Event & Info -->
+            <div>
+                <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider mb-2 px-2 flex items-center gap-1"><i class="ph-bold ph-caret-down"></i> Informasi</p>
+                <div class="space-y-0.5">
+                    <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                        <i class="ph-bold ph-megaphone text-lg group-hover:text-textMain"></i>
+                        <span class="text-sm font-medium group-hover:text-textMain">Pengumuman</span>
+                    </button>
+                    <button class="w-full flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-bold ph-folder-notch text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">The Vault</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interaksi Kelas -->
+            <div>
+                <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider mb-2 px-2 flex items-center gap-1"><i class="ph-bold ph-caret-down"></i> Ruang Kelas</p>
+                <div class="space-y-0.5">
+                    <!-- Active Channel -->
+                    <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md bg-accentLight text-accent transition">
+                        <i class="ph-bold ph-hash text-lg"></i>
+                        <span class="text-sm font-bold">ruang-obrolan</span>
+                    </button>
+                    <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                        <i class="ph-bold ph-hash text-lg group-hover:text-textMain"></i>
+                        <span class="text-sm font-medium group-hover:text-textMain">tugas-kelompok</span>
+                    </button>
+                    <button class="w-full flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-bold ph-hash text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">leaderboard</span>
+                        </div>
+                        <div class="w-2 h-2 rounded-full bg-danger"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil Mini Bottom -->
+        <div class="p-3 border-t border-borderSubtle bg-surface flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-accentLight border border-borderSubtle flex items-center justify-center text-accent font-bold text-xs relative">
+                    K
+                    <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border border-surface rounded-full"></div>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold leading-tight">Keith</h4>
+                    <p class="text-[10px] text-textMuted">Lv. 14</p>
+                </div>
+            </div>
+            <button class="text-textMuted hover:text-textMain w-8 h-8 rounded-md hover:bg-borderSubtle/50 flex items-center justify-center transition">
+                <i class="ph-fill ph-gear"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN CHAT AREA -->
+    <main class="flex-1 flex flex-col relative bg-surface h-full min-w-0 pb-[4rem] md:pb-0">
+        
+        <!-- MOBILE SUBJECT ACCESSIBILITY (Mobile Priority Menu) -->
+        <div class="md:hidden flex items-center gap-3 overflow-x-auto no-scrollbar px-4 py-3 border-b border-borderSubtle bg-base shadow-sm z-20">
+            <button class="mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-accent text-white flex items-center justify-center shadow-md border border-accent" onclick="switchSubject('biologi', this, true)">
+                <i class="ph-fill ph-plant text-xl"></i>
+            </button>
+            <button class="mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-surface text-textMuted border border-borderStrong flex items-center justify-center relative" onclick="switchSubject('matematika', this, true)">
+                <i class="ph-fill ph-function text-xl"></i>
+                <div class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full border-2 border-surface flex items-center justify-center text-[8px] font-bold text-white">3</div>
+            </button>
+            <button class="mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-surface text-textMuted border border-borderStrong flex items-center justify-center" onclick="switchSubject('agama', this, true)">
+                <i class="ph-fill ph-hands-praying text-xl"></i>
+            </button>
+            <button class="mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-surface text-textMuted border border-borderStrong flex items-center justify-center" onclick="switchSubject('bahasa', this, true)">
+                <i class="ph-fill ph-book-bookmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- HEADER (Mobile/Desktop) -->
+        <header class="h-16 px-4 border-b border-borderSubtle flex items-center justify-between bg-surface relative z-10">
+            <div class="flex items-center gap-3">
+                <!-- Hamburger for mobile -->
+                <button id="hamburger-btn" class="md:hidden w-10 h-10 rounded-full hover:bg-surfaceHover flex items-center justify-center text-textMuted" onclick="toggleMobileSidebar()">
+                    <i class="ph-bold ph-list text-xl"></i>
+                </button>
+                <h1 class="text-base font-bold text-textMain flex items-center gap-2">
+                    <i class="ph-bold ph-hash text-textMuted text-xl hidden md:block"></i>
+                    ruang-obrolan
+                </h1>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <div class="hidden md:flex items-center gap-1 bg-surfaceHover border border-borderSubtle rounded-md px-2 py-1 text-xs text-textMuted mr-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span> 32 Online
+                </div>
+                <!-- Nav Kanan/Mobile menu elements -->
+                <button class="w-9 h-9 rounded-md hover:bg-surfaceHover text-textMuted flex items-center justify-center transition lg:hidden">
+                    <i class="ph-bold ph-users text-xl"></i>
+                </button>
+                <!-- Direct Vault Access -->
+                <button class="w-9 h-9 rounded-md bg-accentLight text-accent flex items-center justify-center hover:bg-accent/20 transition tooltip-trigger relative group">
+                    <i class="ph-fill ph-folder-notch text-xl"></i>
+                    <span class="absolute right-0 top-12 bg-textMain text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">Buka The Vault</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CHAT FEED CONTENT -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 md:p-6 pb-24">
+            
+            <!-- CONT A: BIOLOGI -->
+            <div id="feed-biologi" class="space-y-6">
+                <!-- Time Divider -->
+                <div class="flex justify-center my-4">
+                    <span class="bg-base border border-borderSubtle text-textMuted text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider relative -top-3">12 Mei, Hari Ini</span>
+                </div>
+
+            <!-- CHAT: Sistem (Absensi) -->
+            <div class="flex gap-4 group">
+                <div class="w-10 h-10 rounded-full bg-warningLight border border-warning/20 flex items-center justify-center text-xl flex-shrink-0 shadow-sm mt-1">🤖</div>
+                <div class="flex-1">
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span class="font-bold text-textMain text-sm">Sistem LMS</span>
+                        <span class="bg-warningLight text-warning border border-warning/20 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase">BOT</span>
+                        <span class="text-xs text-textMuted">08:30</span>
+                    </div>
+                    
+                    <!-- THE CARD (Solid Style, No Edge Line) -->
+                    <div class="bg-warningLight/40 border border-warning/30 rounded-2xl p-4 shadow-sm max-w-sm mt-1 mb-2">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-textMain text-sm mb-1">Waktu Absensi Biologi</h3>
+                                <p class="text-xs text-warning flex items-center gap-1"><i class="ph-fill ph-clock"></i> Tersisa 15 Menit</p>
+                            </div>
+                        </div>
+                        <div class="bg-surface/80 backdrop-blur-sm p-3 rounded-xl border border-warning/20 mb-3 space-y-2 shadow-sm">
+                            <p class="text-xs text-textMain font-medium flex items-center gap-2"><i class="ph-fill ph-map-pin text-warning"></i> Terdeteksi di Area Sekolah</p>
+                            <p class="text-xs text-textMain font-medium flex items-center gap-2"><i class="ph-fill ph-wifi-high text-warning"></i> Wi-Fi: Siswa_SatuUniv</p>
+                        </div>
+                        <button id="scan-attendance-btn" class="w-full py-2.5 bg-warning hover:bg-yellow-600 text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm" onclick="openScanModal()">
+                            <i class="ph-bold ph-scan text-lg"></i> Scan & Hadir
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT: Guru -->
+            <div class="flex gap-4 group">
+                <div class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm mt-1 relative">
+                    W
+                    <div class="absolute -bottom-1 -right-1 bg-surface rounded-full p-0.5"><i class="ph-fill ph-seal-check text-accent text-xs"></i></div>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Pak Win Ce</span>
+                        <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold border border-accent/10">GURU</span>
+                        <span class="text-xs text-textMuted">08:32</span>
+                    </div>
+                    <!-- Bubble Text -->
+                    <div class="bg-surfaceHover border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                        Selamat pagi semuanya. Silakan baca The Vault buat materi metabolisme. Pola pola seperti itu tolong kalian pahami betul-betul ya, jangan sampai kebalik strukturnya nanti.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT: Guru (Drop Tugas) -->
+            <div class="flex gap-4 group">
+                <div class="w-10 h-10 rounded-full bg-transparent flex-shrink-0 mt-1"></div> <!-- Spacer -->
+                <div class="flex-1 -mt-3">
+                    <div class="bg-surfaceHover border border-borderSubtle rounded-2xl rounded-tl-sm rounded-bl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mb-2 max-w-[85%] leading-relaxed">
+                        Dan jangan lupa up tugas sketsa vakuola hari ini. Batasnya jam 12 siang ya. Langsung upload di bawah ini.
+                    </div>
+                    
+                    <!-- THE CARD: Setup Tugas (Solid Clean Card) -->
+                    <div class="bg-base border border-borderSubtle rounded-2xl p-5 shadow-sm max-w-md mt-1">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-textMain text-sm">Tugas: Sketsa Sel Tumbuhan</h3>
+                            <span class="bg-dangerLight text-danger px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 border border-danger/20"><i class="ph-fill ph-warning"></i> Due: 12:00</span>
+                        </div>
+                        
+                        <!-- Dropzone Area -->
+                        <div class="mt-3 border-2 border-dashed border-borderStrong hover:border-accent bg-surface rounded-xl p-5 text-center transition cursor-pointer group/drop shadow-sm">
+                            <div class="w-10 h-10 bg-accentLight border border-accent/20 rounded-full flex items-center justify-center mx-auto mb-2 relative transform group-hover/drop:scale-110 transition-transform">
+                                <i class="ph-bold ph-upload-simple text-xl text-accent"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-textMain mb-0.5">Drag file tugas ke sini</p>
+                            <p class="text-xs text-textMuted">PDF, JPG (Max 5MB)</p>
+                        </div>
+                        
+                        <div class="mt-4 flex items-center gap-1.5 text-[10px] font-medium text-textMuted">
+                            <i class="ph-fill ph-lock-key text-accent bg-accentLight p-1 rounded-full"></i> Pengumpulan 100% privat (Hanya kamu & guru yang lihat).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT: Siswa -->
+            <div class="flex gap-4 group">
+                <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">A</div>
+                <div class="flex-1">
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Andi</span>
+                        <span class="text-xs text-textMuted">08:40</span>
+                    </div>
+                    <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm mt-1">
+                        Siap pak. Otw upload.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT: AI Provocateur (Sistem Pancingan Diskusi) -->
+            <div class="flex gap-4 mt-6">
+                <!-- AI Avatar special -->
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-purple-400 text-white flex items-center justify-center text-xl shadow-md mt-1 flex-shrink-0 relative">
+                    <i class="ph-fill ph-sparkle"></i>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-surface"></div>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span class="font-bold text-accent text-sm">LMS Companion AI</span>
+                        <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold uppercase border border-accent/20">Challenge</span>
+                        <span class="text-xs text-textMuted">09:10</span>
+                    </div>
+                    
+                    <!-- THE CARD (Solid AI Card Header) -->
+                    <div class="bg-accentLight/60 border border-accent/20 rounded-3xl p-5 shadow-sm max-w-lg mt-1 relative">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="ph-fill ph-sparkle text-accent text-lg"></i>
+                            <span class="text-xs font-bold text-accent uppercase tracking-wider">Diskusi Cepat</span>
+                        </div>
+                        <p class="text-sm text-textMain mb-3 leading-relaxed">
+                            Bicara soal sel, Pak Win Ce baru saja membahas Vakuola. Tapi perhatikan klaim ini:<br>
+                            <!-- Solid highlight block text -->
+                            <span class="block bg-surface/80 backdrop-blur-sm p-3 rounded-xl border border-accent/10 mt-3 shadow-sm italic font-medium text-textMain">"Hewan juga memiliki vakuola yang fungsinya 100% sama dengan sel tumbuhan, yaitu untuk menahan turgiditas sel."</span>
+                        </p>
+                        <p class="text-sm font-bold text-textMain mb-5">Menurut kalian, apakah pernyataan ini benar? Sebutkan logikanya!</p>
+                        
+                        <div class="flex items-center justify-between bg-surface/60 backdrop-blur-sm rounded-xl p-2.5 border border-surface">
+                            <span class="text-xs font-bold text-goldText flex items-center gap-1 px-2">
+                                <i class="ph-fill ph-medal text-lg"></i> +50 XP Reward
+                            </span>
+                            <button class="text-xs font-bold bg-accent hover:bg-accentHover text-white px-4 py-2 rounded-lg transition-colors shadow-sm flex items-center gap-2">
+                                <i class="ph-bold ph-chat-teardrop-text"></i> Mulai (3 Balasan)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div class="flex gap-4 pt-2">
+                <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">R</div>
+                <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm flex items-center gap-1 w-16 h-10 mt-2">
+                    <div class="w-1.5 h-1.5 bg-textMuted rounded-full animate-bounce-slow typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-textMuted rounded-full animate-bounce-slow typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-textMuted rounded-full animate-bounce-slow typing-dot"></div>
+                </div>
+            </div>
+            </div> <!-- End of feed-biologi -->
+
+            <!-- CONT B: MATEMATIKA (Hidden by default) -->
+            <div id="feed-matematika" class="space-y-6 hidden">
+                <div class="flex justify-center my-4">
+                    <span class="bg-base border border-borderSubtle text-textMuted text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider relative -top-3">12 Mei, Hari Ini</span>
+                </div>
+                <!-- Chat Guru MTK -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm mt-1">H</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Pak Hendy</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold border border-accent/10">GURU</span>
+                            <span class="text-xs text-textMuted">09:00</span>
+                        </div>
+                        <div class="bg-surfaceHover border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Nah, anak-anak.. jadi nah, untuk besok, nah.. jangan lupa kita kuis Turunan Fungsi ya. Latihan soalnya udah bapak taruh di Vault ya, nah tolong dikerjakan.
+                        </div>
+                    </div>
+                </div>
+                <!-- Chat Siswa -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">S</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Siska</span>
+                            <span class="text-xs text-textMuted">09:05</span>
+                        </div>
+                        <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm mt-1">
+                            Baik pak! Format kuisnya pilihan ganda atau esai pak?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat AI Challenge (Fisika) -->
+                <div class="flex gap-4 mt-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-purple-400 text-white flex items-center justify-center text-xl shadow-md mt-1 flex-shrink-0 relative">
+                        <i class="ph-fill ph-sparkle"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-surface"></div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-accent text-sm">LMS Companion AI</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold uppercase border border-accent/20">Challenge</span>
+                            <span class="text-xs text-textMuted">09:08</span>
+                        </div>
+                        <div class="bg-accentLight/60 border border-accent/20 rounded-3xl p-4 shadow-sm max-w-lg mt-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="ph-fill ph-sparkle text-accent text-lg"></i>
+                                <span class="text-xs font-bold text-accent uppercase tracking-wider">Fisika Cepat</span>
+                            </div>
+                            <p class="text-sm text-textMain leading-relaxed">
+                                Sebuah balok bermassa 5 kg di atas meja, koefisien gesek kinetik mu_k = 0.2. Jika g = 10 m/s^2, berapa gaya gesek kinetiknya? Jelaskan langkahnya.
+                            </p>
+                            <div class="mt-3 flex items-center justify-between bg-surface/60 rounded-xl p-2.5 border border-surface">
+                                <span class="text-xs font-bold text-goldText flex items-center gap-1 px-2">
+                                    <i class="ph-fill ph-medal text-lg"></i> +40 XP Reward
+                                </span>
+                                <button class="text-xs font-bold bg-accent hover:bg-accentHover text-white px-3 py-1.5 rounded-lg transition-colors shadow-sm flex items-center gap-2">
+                                    <i class="ph-bold ph-chat-teardrop-text"></i> Jawab
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Siswa (Pertanyaan Teman) -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">R</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Raka</span>
+                            <span class="text-xs text-textMuted">09:09</span>
+                        </div>
+                        <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm mt-1">
+                            Pak, kalo gaya geseknya selalu mu_k x N, berarti langsung 0.2 x 50 ya?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Siswa (Jawaban Teman) -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">N</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Nina</span>
+                            <span class="text-xs text-textMuted">09:09</span>
+                        </div>
+                        <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Saya dulu dapet cara ini: hitung N dulu, baru mu_k x N. Tapi ada alternatif nih pake cara ini juga: mu_k x (m x g). Hasilnya tetap 10 N.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Guru (Poin Langsung) -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm mt-1">H</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Pak Hendy</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold border border-accent/10">GURU</span>
+                            <span class="text-xs text-textMuted">09:10</span>
+                        </div>
+                        <div class="bg-base border border-success/30 rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Mantap, Nina. Poin +20 untuk penjelasan alternatifnya.
+                            <span class="ml-2 inline-flex items-center gap-1 text-[10px] font-bold bg-success text-white px-2 py-0.5 rounded-full">+20 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Guru Fisika (Jawaban AI) -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm mt-1">H</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Pak Hendy</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold border border-accent/10">GURU</span>
+                            <span class="text-xs text-textMuted">09:11</span>
+                        </div>
+                        <div class="bg-surfaceHover border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Jawaban ringkas:
+                            <ul class="list-disc pl-5 mt-2 space-y-1">
+                                <li>Gaya normal N = m x g = 5 x 10 = 50 N.</li>
+                                <li>Gaya gesek kinetik f_k = mu_k x N = 0.2 x 50 = 10 N.</li>
+                                <li>Arah gaya gesek berlawanan arah gerak.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONT C: AGAMA (Hidden by default) -->
+            <div id="feed-agama" class="space-y-6 hidden">
+                <div class="flex justify-center my-4">
+                    <span class="bg-base border border-borderSubtle text-textMuted text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider relative -top-3">12 Mei, Hari Ini</span>
+                </div>
+                <!-- Chat Siswa -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold flex-shrink-0 mt-1">B</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Bagas</span>
+                            <span class="text-xs text-textMuted">10:15</span>
+                        </div>
+                        <div class="bg-surface border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm mt-1">
+                            Assalamualaikum pak Yudi. Pak, untuk ulangan harian bab Puasa besok jadi dilaksanakan kan pak di jam pertama?
+                        </div>
+                    </div>
+                </div>
+                <!-- Chat Guru Agama -->
+                <div class="flex gap-4 group">
+                    <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm mt-1 relative">
+                        Y
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm hover:underline cursor-pointer">Pak Yudi</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold border border-accent/10">GURU</span>
+                            <span class="text-xs text-textMuted">10:30</span>
+                        </div>
+                        <div class="bg-surfaceHover border border-borderSubtle rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Waalaikumsalam warahmatullah. Insyaallah jadi, kalau saya hadir. Kalau tidak ya kalian kerjakan LKS saja.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONT D: BAHASA INDONESIA (Hidden by default) -->
+            <div id="feed-bahasa" class="space-y-6 hidden">
+                <div class="flex flex-col items-center justify-center h-full pt-16 text-center text-textMuted opacity-70">
+                    <i class="ph-fill ph-book-open text-6xl mb-4"></i>
+                    <h3 class="font-bold text-lg text-textMain mb-1">Ruang Obrolan Kosong</h3>
+                    <p class="text-sm max-w-sm mx-auto">Jadilah yang pertama memulai diskusi di kelas Bahasa Indonesia hari ini.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- INPUT AREA FLEX BOTTOM -->
+        <div class="w-full bg-surface border-t border-borderSubtle p-4 z-20 flex-shrink-0 mt-auto relative">
+            
+            <!-- SLASH COMMAND MENU (Hidden by default) -->
+            <div id="slash-command-menu" class="hidden absolute bottom-[100%] left-0 w-full max-w-md ml-4 mb-2 bg-surfaceHover border border-borderSubtle text-textMain rounded-xl shadow-lg z-30 overflow-hidden">
+                <div class="px-3 py-2 text-xs font-bold text-textMuted border-b border-borderSubtle uppercase bg-base">Sistem Commands</div>
+                <button class="w-full flex items-center gap-3 px-3 py-2 hover:bg-accentLight hover:text-accent transition text-left group" onclick="executeSlashCommand('tanya-ai')">
+                    <i class="ph-fill ph-sparkle text-lg group-hover:text-accent text-textMuted transition"></i>
+                    <div>
+                        <div class="text-sm font-bold">/tanya-AI</div>
+                        <div class="text-xs text-textMuted group-hover:text-accent transition">Aktifkan mode tanya AI untuk pertanyaan cepat.</div>
+                    </div>
+                </button>
+                <button class="w-full flex items-center gap-3 px-3 py-2 hover:bg-accentLight hover:text-accent transition text-left group" onclick="executeSlashCommand('tugas')">
+                    <i class="ph-bold ph-upload-simple text-lg group-hover:text-accent text-textMuted transition"></i>
+                    <div>
+                        <div class="text-sm font-bold">/tugas</div>
+                        <div class="text-xs text-textMuted group-hover:text-accent transition">Kirim tugas spesifik tanpa tertumpuk chat.</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="max-w-4xl mx-auto relative bg-base rounded-xl border border-borderStrong focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition flex items-end shadow-sm">
+                <!-- Attachment Menu -->
+                <button class="px-4 py-3.5 text-textMuted hover:text-accent transition">
+                    <i class="ph-bold ph-plus-circle text-xl"></i>
+                </button>
+                
+                <!-- Text Area (Auto grow in reality, fixed height here) -->
+                <textarea id="chat-input" placeholder="Ketik '/' untuk command tugas/tanya-AI..." rows="1" class="w-full bg-transparent text-sm text-textMain py-3.5 focus:outline-none resize-none no-scrollbar pt-[14px]"></textarea>
+                
+                <!-- Buttons End -->
+                <div class="flex items-center pr-2 pb-1.5 gap-1">
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg text-textMuted hover:bg-surfaceHover transition">
+                        <i class="ph-fill ph-smiley text-xl"></i>
+                    </button>
+                    <!-- Special Slash command quick button (Optional helper) -->
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg text-textMuted bg-surface border border-borderSubtle hover:border-accent hover:text-accent transition shadow-sm font-bold text-xs" title="Tap for commands" onclick="document.getElementById('chat-input').value = '/'; document.getElementById('chat-input').dispatchEvent(new Event('input'));">
+                        /
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-4xl mx-auto mt-2 px-2 hidden md:block">
+                <p class="text-[10px] text-textMuted">Pro tip: Gunakan <span class="bg-base border border-borderSubtle px-1 rounded font-bold">/tugas</span> untuk drop file tanpa ketumpuk chat, dan tekan <span class="bg-base border border-borderSubtle px-1 rounded font-bold">Enter</span> untuk mengirim.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 4. RIGHT SIDEBAR WIDGETS (Desktop XL only) -->
+    <aside class="w-72 bg-surfaceHover border-l border-borderSubtle hidden lg:flex flex-col flex-shrink-0 overflow-y-auto no-scrollbar z-10">
+        
+        <!-- Live Jadwal Widget -->
+        <div class="p-4 border-b border-borderSubtle">
+            <h3 class="text-xs font-bold text-textMuted uppercase tracking-wider mb-3">Live Session</h3>
+            <div class="bg-surface border border-accent/20 rounded-xl p-3 shadow-card relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-8 h-8 flex items-start justify-end p-2 opacity-20">
+                    <i class="ph-fill ph-chalkboard-teacher text-accent text-3xl"></i>
+                </div>
+                <p class="text-[10px] font-bold text-accent bg-accentLight inline-block px-1.5 py-0.5 rounded leading-none mb-1 shadow-sm"><span class="w-1.5 h-1.5 bg-red-500 rounded-full inline-block animate-pulse mr-1"></span>08:30 - 10:00</p>
+                <h4 class="font-bold text-sm text-textMain mt-1 relative z-10">Biologi Lintas Minat</h4>
+                <p class="text-xs text-textMuted flex items-center gap-1 mt-1"><i class="ph-fill ph-user-check"></i> Pak Win Ce</p>
+            </div>
+        </div>
+
+        <!-- Leaderboard Snapshot Widget -->
+        <div class="p-4 border-b border-borderSubtle">
+            <h3 class="text-xs font-bold text-textMuted uppercase tracking-wider flex items-center gap-1 mb-3">
+                <i class="ph-fill ph-trophy text-goldText text-lg"></i> Top 3 (Biologi)
+            </h3>
+            <ul class="space-y-2">
+                <li class="flex items-center justify-between p-2 rounded-lg bg-goldLight border border-goldText/30">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-goldText text-xs block w-3 text-center">1</span>
+                        <div class="w-6 h-6 rounded-full bg-surface text-textMain flex items-center justify-center text-[10px] font-bold">V</div>
+                        <span class="text-xs font-bold text-textMain">Vianna</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-goldText border border-goldText/40 bg-surface rounded-full px-1.5 py-0.5">320 XP</span>
+                </li>
+                <li class="flex items-center justify-between p-2 rounded-lg hover:bg-base transition border border-transparent">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-gray-400 text-xs block w-3 text-center">2</span>
+                        <div class="w-6 h-6 rounded-full bg-gray-200 text-textMuted flex items-center justify-center text-[10px] font-bold">A</div>
+                        <span class="text-xs font-semibold text-textMain">Andi</span>
+                    </div>
+                    <span class="text-[10px] font-semibold text-textMuted">280 XP</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Online Users -->
+        <div class="p-4 pb-10">
+            <h3 class="text-xs font-bold text-textMuted uppercase tracking-wider mb-3">Anggota Kelas — 32</h3>
+            
+            <!-- Group: Teacher -->
+            <div class="mb-4">
+                <p class="text-xs font-bold text-textMuted mb-2">Grup Guru (1)</p>
+                <div class="flex items-center gap-3 p-1.5 hover:bg-base rounded-lg transition cursor-pointer">
+                    <div class="relative">
+                        <div class="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold">W</div>
+                        <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border-2 border-surface rounded-full"></div>
+                    </div>
+                    <p class="text-sm font-semibold text-textMain leading-tight">Pak Win Ce <i class="ph-fill ph-seal-check text-accent" title="Guru Terverifikasi"></i></p>
+                </div>
+            </div>
+
+            <!-- Group: Online -->
+            <div>
+                <p class="text-xs font-bold text-textMuted mb-2">Online (28)</p>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-3 p-1.5 hover:bg-base rounded-lg transition cursor-pointer">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-accentLight border border-borderSubtle flex items-center justify-center text-accent font-bold text-xs">K</div>
+                            <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border-2 border-surface rounded-full"></div>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-textMain leading-tight">Keith <span class="bg-base border border-borderSubtle text-[9px] px-1 rounded text-textMuted font-bold">KAMU</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-1.5 hover:bg-base rounded-lg transition cursor-pointer">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold text-xs">V</div>
+                            <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border-2 border-surface rounded-full"></div>
+                        </div>
+                        <p class="text-sm font-medium text-textMain leading-tight">Vianna</p>
+                    </div>
+                    <div class="flex items-center gap-3 p-1.5 hover:bg-base rounded-lg transition cursor-pointer">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 border border-borderStrong flex items-center justify-center text-textMuted font-bold text-xs">A</div>
+                            <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border-2 border-surface rounded-full"></div>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-textMain leading-tight">Andi</p>
+                            <p class="text-[10px] text-textMuted line-clamp-1">Sedang upload tugas...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-1.5 hover:bg-base rounded-lg transition cursor-pointer opacity-60">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full bg-gray-300 border border-gray-400 flex items-center justify-center text-gray-500 font-bold text-xs">R</div>
+                            <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-warning border-2 border-surface rounded-full"></div>
+                        </div>
+                        <p class="text-sm font-medium text-textMain leading-tight">Rara (Idle)</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </aside>
+
+    <!-- SCAN MODAL (Absensi via Scan) -->
+    <div id="scan-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/40" onclick="closeScanModal()"></div>
+        <div class="relative w-[90%] max-w-sm bg-surface border border-borderSubtle rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-full bg-warningLight border border-warning/20 flex items-center justify-center">
+                    <i class="ph-bold ph-scan text-warning text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-textMain text-sm">Scan Presensi</h3>
+                    <p class="text-xs text-textMuted">Pastikan Wi-Fi sekolah aktif.</p>
+                </div>
+            </div>
+            <div class="bg-base border border-borderSubtle rounded-xl p-4 text-center">
+                <div class="w-16 h-16 rounded-full border-2 border-dashed border-warning mx-auto flex items-center justify-center animate-pulse">
+                    <i class="ph-fill ph-wifi-high text-warning text-2xl"></i>
+                </div>
+                <p class="text-xs text-textMuted mt-3">Menunggu verifikasi lokasi dan Wi-Fi...</p>
+                <p class="text-[10px] text-textMuted mt-1">Pastikan perangkat terhubung ke Wi-Fi sekolah.</p>
+            </div>
+            <div class="mt-4 flex items-center gap-2">
+                <button class="flex-1 py-2 text-xs font-bold rounded-lg border border-borderSubtle text-textMuted hover:bg-base transition" onclick="closeScanModal()">Batal</button>
+                <button class="flex-1 py-2 text-xs font-bold rounded-lg bg-success text-white hover:bg-green-600 transition" onclick="confirmScanSuccess()">Ya, berhasil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div id="mobile-sidebar" class="mobile-sidebar-overlay fixed inset-0 z-[55] md:hidden">
+        <div class="absolute inset-0 bg-black/40" onclick="toggleMobileSidebar()"></div>
+        <div class="relative w-64 h-full bg-surfaceHover border-r border-borderSubtle flex flex-col shadow-xl animate-slideIn">
+            <div class="h-16 border-b border-borderSubtle flex items-center px-4 justify-between">
+                <h2 class="font-bold text-sm truncate" id="mobile-channel-title">Biologi Lintas Minat</h2>
+                <button onclick="toggleMobileSidebar()" class="w-8 h-8 rounded-full hover:bg-base flex items-center justify-center text-textMuted"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-4">
+                <div>
+                    <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider mb-2 px-2 flex items-center gap-1"><i class="ph-bold ph-caret-down"></i> Informasi</p>
+                    <div class="space-y-0.5">
+                        <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                            <i class="ph-bold ph-megaphone text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">Pengumuman</span>
+                        </button>
+                        <a href="../vault/index.html" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                            <i class="ph-bold ph-folder-notch text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">The Vault</span>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider mb-2 px-2 flex items-center gap-1"><i class="ph-bold ph-caret-down"></i> Ruang Kelas</p>
+                    <div class="space-y-0.5">
+                        <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md bg-accentLight text-accent transition">
+                            <i class="ph-bold ph-hash text-lg"></i>
+                            <span class="text-sm font-bold">ruang-obrolan</span>
+                        </button>
+                        <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                            <i class="ph-bold ph-hash text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">tugas-kelompok</span>
+                        </button>
+                        <button class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-borderSubtle/50 text-textMuted transition group">
+                            <i class="ph-bold ph-hash text-lg group-hover:text-textMain"></i>
+                            <span class="text-sm font-medium group-hover:text-textMain">leaderboard</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV (Tersembunyi di Desktop) -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-borderSubtle flex justify-around items-center h-16 pb-safe z-50 shadow-nav">
+        <a href="../dashboard/index.html" class="flex flex-col items-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-house text-xl"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </a>
+        <a href="../chat/index.html" class="flex flex-col items-center gap-1 text-accent w-1/5">
+            <div class="px-4 py-1 bg-accentLight rounded-full transition"><i class="ph-fill ph-chat-teardrop-text text-xl"></i></div>
+            <span class="text-[10px] font-bold">Live</span>
+        </a>
+        <a href="../jadwal/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-calendar-blank text-xl"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </a>
+        <a href="../vault/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5 relative">
+            <div class="absolute top-0 right-3 w-2 h-2 bg-danger rounded-full border border-surface"></div>
+            <i class="ph-bold ph-folder-notch text-xl"></i>
+            <span class="text-[10px] font-medium">Vault</span>
+        </a>
+        <a href="../profile/index.html" class="flex flex-col items-center justify-center gap-1 text-textMuted hover:text-accent w-1/5">
+            <i class="ph-bold ph-user text-xl"></i>
+            <span class="text-[10px] font-medium">Profil</span>
+        </a>
+    </nav>
+
+    <script>
+        // Mobile Sidebar Toggle
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            if (sidebar) sidebar.classList.toggle('active');
+        }
+
+        // Slash Command Interaction
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatInput = document.getElementById('chat-input');
+            const slashMenu = document.getElementById('slash-command-menu');
+            
+            if (chatInput && slashMenu) {
+                chatInput.addEventListener('input', function(e) {
+                    if (this.value === '/') {
+                        slashMenu.classList.remove('hidden');
+                    } else if (this.value.length === 0 || !this.value.startsWith('/')) {
+                        slashMenu.classList.add('hidden');
+                    }
+                });
+
+                // Send message on Enter (Shift+Enter for newline)
+                chatInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        const message = this.value.trim();
+                        if (message.length === 0) return;
+                        sendUserMessage(message);
+                        this.value = '';
+                        // Trigger input event to close slash menu
+                        this.dispatchEvent(new Event('input'));
+                    }
+                });
+            }
+        });
+
+        function getTimeString() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function getActiveFeed() {
+            const activeFeed = Array.from(document.querySelectorAll('[id^="feed-"]'))
+                .find(feed => !feed.classList.contains('hidden'));
+            return activeFeed || document.getElementById('feed-biologi');
+        }
+
+        function appendAbsenSuccess(activeFeed) {
+            if (!activeFeed) return;
+            const timeString = getTimeString();
+            const myUserChat = document.createElement('div');
+            myUserChat.className = "flex justify-end gap-4 group mt-2 mb-4";
+            myUserChat.innerHTML = `
+                <div class="flex-1 flex flex-col items-end">
+                    <div class="flex items-baseline gap-2 mb-1 justify-end">
+                        <span class="text-[10px] text-textMuted">${timeString}</span>
+                        <span class="font-bold text-textMain text-sm">Kamu</span>
+                    </div>
+                    <div class="bg-accentLight/60 border border-success/30 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm inline-flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-success flex items-center justify-center flex-shrink-0">
+                            <i class="ph-bold ph-check text-white text-lg"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="font-bold text-textMain text-sm block leading-tight">Presensi Berhasil</span>
+                            <span class="text-xs text-textMuted flex items-center gap-1 mt-0.5"><i class="ph-fill ph-map-pin text-success"></i> Terverifikasi di Area Sekolah</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-accentLight border border-borderSubtle flex items-center justify-center text-accent font-bold text-xs flex-shrink-0 mt-1 relative">
+                    K
+                    <div class="absolute -bottom-1 -right-1 bg-surface rounded-full p-[1px]"><i class="ph-fill ph-check-circle text-success text-[10px]"></i></div>
+                </div>
+            `;
+            activeFeed.appendChild(myUserChat);
+            myUserChat.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        function openScanModal() {
+            const scanModal = document.getElementById('scan-modal');
+            if (scanModal) scanModal.classList.remove('hidden');
+        }
+
+        function closeScanModal() {
+            const scanModal = document.getElementById('scan-modal');
+            if (scanModal) scanModal.classList.add('hidden');
+        }
+
+        function confirmScanSuccess() {
+            closeScanModal();
+            appendAbsenSuccess(getActiveFeed());
+        }
+
+        function executeSlashCommand(command) {
+            const slashMenu = document.getElementById('slash-command-menu');
+            const chatInput = document.getElementById('chat-input');
+            const activeFeed = getActiveFeed();
+            const timeString = getTimeString();
+            
+            if (slashMenu) slashMenu.classList.add('hidden');
+            if (chatInput) chatInput.value = '';
+            if (!activeFeed) return;
+            
+            if (command === 'tugas') {
+                const taskChat = document.createElement('div');
+                taskChat.className = "flex gap-4 group mt-2";
+                taskChat.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-warningLight border border-warning/20 flex items-center justify-center text-xl flex-shrink-0 shadow-sm mt-1">🤖</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-textMain text-sm">Sistem LMS</span>
+                            <span class="bg-warningLight text-warning border border-warning/20 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase">BOT</span>
+                            <span class="text-xs text-textMuted">${timeString}</span>
+                        </div>
+                        <div class="bg-base border border-borderSubtle rounded-2xl p-4 shadow-sm max-w-md mt-1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-textMain text-sm">Form Tugas Dibuka</h3>
+                                    <p class="text-xs text-textMuted mt-1">Upload tugas kamu di sini. PDF/JPG, max 5MB.</p>
+                                </div>
+                                <span class="bg-accentLight text-accent text-[10px] px-2 py-0.5 rounded font-bold border border-accent/20">/tugas</span>
+                            </div>
+                            <button class="mt-3 w-full py-2.5 bg-accent hover:bg-accentHover text-white text-xs font-bold rounded-lg transition-colors">Upload Sekarang</button>
+                        </div>
+                    </div>
+                `;
+                activeFeed.appendChild(taskChat);
+                taskChat.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+
+            if (command === 'tanya-ai') {
+                const aiChat = document.createElement('div');
+                aiChat.className = "flex gap-4 group mt-2";
+                aiChat.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-purple-400 text-white flex items-center justify-center text-xl shadow-md mt-1 flex-shrink-0">
+                        <i class="ph-fill ph-sparkle"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="font-bold text-accent text-sm">LMS Companion AI</span>
+                            <span class="bg-accentLight text-accent text-[10px] px-1.5 py-0.5 rounded font-bold uppercase border border-accent/20">AI</span>
+                            <span class="text-xs text-textMuted">${timeString}</span>
+                        </div>
+                        <div class="bg-accentLight/60 border border-accent/20 rounded-2xl rounded-tl-sm px-4 py-3 inline-block text-sm text-textMain shadow-sm mt-1 max-w-[85%] leading-relaxed">
+                            Mode /tanya-AI aktif. Tulis pertanyaanmu setelah perintahnya, contoh: <span class="font-bold">/tanya-AI jelaskan fungsi vakuola</span>
+                        </div>
+                    </div>
+                `;
+                activeFeed.appendChild(aiChat);
+                aiChat.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+        }
+
+        // Send user message to active feed
+        function sendUserMessage(message) {
+            const activeFeed = getActiveFeed();
+            if (!activeFeed) return;
+            const timeString = getTimeString();
+            const msgEl = document.createElement('div');
+            msgEl.className = "flex justify-end gap-4 group mt-2";
+            msgEl.innerHTML = `
+                <div class="flex-1 flex flex-col items-end">
+                    <div class="flex items-baseline gap-2 mb-1 justify-end">
+                        <span class="text-[10px] text-textMuted">${timeString}</span>
+                        <span class="font-bold text-textMain text-sm">Kamu</span>
+                    </div>
+                    <div class="bg-accentLight/60 border border-accent/20 rounded-2xl rounded-tr-sm px-4 py-2.5 inline-block text-sm text-textMain shadow-sm">
+                        ${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-accentLight border border-borderSubtle flex items-center justify-center text-accent font-bold text-xs flex-shrink-0 mt-1">K</div>
+            `;
+            activeFeed.appendChild(msgEl);
+            msgEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        function switchSubject(subjectId, element, isMobile = false) {
+            // Update the Title
+            const titleEl = document.getElementById('channel-title');
+            const mobileTitleEl = document.getElementById('mobile-channel-title');
+            const titles = {
+                'biologi': 'Biologi Lintas Minat',
+                'matematika': 'Matematika Wajib',
+                'agama': 'Pendidikan Agama',
+                'bahasa': 'Bahasa Indonesia'
+            };
+            if (titleEl) titleEl.innerText = titles[subjectId] || subjectId;
+            if (mobileTitleEl) mobileTitleEl.innerText = titles[subjectId] || subjectId;
+
+            // If it's a mobile click, we just update mobile UI styles
+            if (isMobile) {
+                const mobBtns = document.querySelectorAll('.mobile-subject-btn');
+                mobBtns.forEach(btn => {
+                    // reset all mobile buttons
+                    btn.className = "mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-surface text-textMuted border border-borderStrong flex items-center justify-center relative";
+                });
+                // set active
+                element.className = "mobile-subject-btn flex-shrink-0 w-11 h-11 rounded-xl bg-accent text-white flex items-center justify-center shadow-md border border-accent";
+            } else {
+                // Desktop left sidebar logic
+                const allSubjects = document.querySelectorAll('.subject-icon');
+                const allIndicators = document.querySelectorAll('.subject-indicator');
+                
+                allSubjects.forEach(icon => {
+                    icon.className = "subject-icon w-12 h-12 rounded-2xl bg-base hover:bg-accentLight text-textMuted hover:text-accent hover:rounded-xl transition-all duration-200 flex items-center justify-center relative shadow-none";
+                });
+                allIndicators.forEach(ind => {
+                    ind.className = "subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-0 h-0 bg-accent rounded-r-full transition-all duration-300";
+                });
+
+                const activeIcon = element.querySelector('.subject-icon');
+                const activeIndicator = element.querySelector('.subject-indicator');
+                
+                if(activeIcon) activeIcon.className = "subject-icon w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center relative shadow-soft transition-all";
+                if(activeIndicator) activeIndicator.className = "subject-indicator absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-10 bg-accent rounded-r-full transition-all duration-300";
+            }
+
+            // Hide all feeds, show matching feed
+            document.getElementById('feed-biologi').classList.add('hidden');
+            document.getElementById('feed-matematika').classList.add('hidden');
+            document.getElementById('feed-agama').classList.add('hidden');
+            document.getElementById('feed-bahasa').classList.add('hidden');
+
+            const targetFeed = document.getElementById('feed-' + subjectId);
+            targetFeed.classList.remove('hidden');
+
+            // Auto-scroll to bottom of new feed
+            setTimeout(() => {
+                const lastChild = targetFeed.lastElementChild;
+                if (lastChild) lastChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 50);
+        }
+    </script>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <script src="../js/command-palette.js"></script>
+</body>
+</html>
